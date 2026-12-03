@@ -1,5 +1,7 @@
 # Thar Be Pirates
 
+> **New:** [Tempest Tales](tales/) — a from-scratch redo as one-minute story chapters. Act I lives in `tales/`. The original game below is kept for reference.
+
 Mobile-first pirate arcade mini-game for a restaurant QR-code easter egg.
 
 ## Built In This First Version

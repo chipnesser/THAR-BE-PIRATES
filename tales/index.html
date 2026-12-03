@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1d1a16">
+  <meta name="description" content="Tempest Tales: a pirate story told in one-minute chapters.">
+  <title>Tempest Tales</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <canvas id="game" aria-label="Tempest Tales chapter"></canvas>
+
+    <div id="hud" hidden>
+      <div id="timer"><div id="timerFill"></div></div>
+      <div id="hudText"></div>
+      <button id="pauseBtn" class="icon" aria-label="Pause">II</button>
+    </div>
+
+    <!-- Title / chapter map -->
+    <section id="title" class="screen card-screen">
+      <p class="eyebrow">Tempest Oyster Bar presents</p>
+      <h1>Tempest<br>Tales</h1>
+      <p class="sub">A pirate story in one-minute chapters</p>
+      <div id="previously" hidden>
+        <p class="eyebrow">Previously, on Tempest Tales…</p>
+        <p id="previouslyText" class="cliff"></p>
+      </div>
+      <div class="namecard">
+        <p class="eyebrow">Your pirate name</p>
+        <p id="pirateName">—</p>
+        <button id="rerollBtn" class="ghost">Roll a new name</button>
+      </div>
+      <button id="startBtn" class="primary">Set sail</button>
+      <ol id="chapterList" aria-label="Chapters"></ol>
+      <button id="soundBtn" class="ghost small">Sound: off</button>
+    </section>
+
+    <!-- Ship's log intro before each chapter -->
+    <section id="log" class="screen card-screen" hidden>
+      <p class="eyebrow" id="logAct"></p>
+      <h2 id="logTitle"></h2>
+      <p id="logText" class="log"></p>
+      <p class="tapon">Tap to begin</p>
+    </section>
+
+    <!-- End of chapter -->
+    <section id="end" class="screen card-screen" hidden>
+      <p class="eyebrow" id="endEyebrow"></p>
+      <h2 id="endTitle"></h2>
+      <p id="stars" class="stars" aria-live="polite"></p>
+      <p id="endStat" class="stat"></p>
+      <p id="endQuip" class="quip"></p>
+      <p id="endCliff" class="cliff"></p>
+      <button id="nextBtn" class="primary">Next chapter</button>
+      <div class="row">
+        <button id="showBtn" class="ghost">Show the table</button>
+        <button id="replayBtn" class="ghost">Replay</button>
+      </div>
+      <button id="mapBtn" class="ghost small">All chapters</button>
+    </section>
+
+    <!-- Pause: the drinks arrived -->
+    <section id="pause" class="screen card-screen" hidden>
+      <h2>The tide will wait.</h2>
+      <p class="log">Drinks here? Your progress is saved. Pick up this chapter any time.</p>
+      <button id="resumeBtn" class="primary">Back to it</button>
+      <button id="quitBtn" class="ghost">Save and quit</button>
+    </section>
+
+    <!-- Big shareable card -->
+    <section id="share" class="screen" hidden>
+      <div class="bigcard">
+        <p class="eyebrow">Tempest Tales</p>
+        <p id="shareName" class="bigname"></p>
+        <p id="shareRank" class="rank"></p>
+        <p id="shareStars" class="stars"></p>
+        <p id="shareLine" class="quip"></p>
+        <p id="shareStamp" class="stamp"></p>
+      </div>
+      <button id="shareClose" class="primary">Back</button>
+    </section>
+  </main>
+
+  <script src="engine.js"></script>
+  <script src="chapters/01-tavern.js"></script>
+  <script src="chapters/02-shanty.js"></script>
+  <script src="chapters/03-tempest.js"></script>
+  <script src="chapters/04-overboard.js"></script>
+  <script>Tales.boot();</script>
+</body>
+</html>

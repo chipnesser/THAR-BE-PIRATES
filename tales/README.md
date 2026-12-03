@@ -1,0 +1,44 @@
+# Tempest Tales
+
+A pirate story told in one-minute chapters, built for guests waiting on their first round.
+This is Act I (chapters 1–4). The original Thar Be Pirates game still lives at the repo root.
+
+## Play
+
+Open `tales/index.html` (no build step, no dependencies). On GitHub Pages it is served at
+`/THAR-BE-PIRATES/tales/`. Portrait phone first; on a wide screen it sits in a phone-shaped frame.
+Desktop testing: arrow keys swipe/steer, Space taps or holds.
+
+## Act I
+
+| # | Chapter | Verb | Length |
+| --- | --- | --- | --- |
+| 1 | Last Call at the Rusty Anchor | Swipe (or tap a side) to dodge tankards | 45s |
+| 2 | Haul Away | Tap on the beat to raise the sail | 44s |
+| 3 | The Tempest | Drag to steer; rocks show in the lightning | 45s |
+| 4 | Overboard | Hold to dive under waves, release to breathe | up to 50s |
+
+Every chapter ends on a cliffhanger, saves progress on the phone, and can't be failed:
+a bad run costs stars and earns a roast, but the story moves on.
+
+## Files
+
+- `engine.js` — everything shared: screens, input (taps, swipes, holds, drags), the ghost-finger
+  hint, timer, stars, end cards, share card, pirate names, saving, optional sound and haptics.
+- `chapters/NN-name.js` — one file per chapter. Each registers its title, verb, log line,
+  cliffhanger, quips per star level, and a `create(api)` returning `update`, `draw` and `result`.
+- `style.css`, `index.html` — the screens.
+
+## Adding a chapter
+
+Copy a chapter file, change the text and the one mechanic, and add a `<script>` tag for it in
+`index.html` after the others. `result()` returns `{ score: 0..1, stat }`; stars come from
+`CONFIG.starThresholds` in `engine.js` (0.3 / 0.6 / 0.85).
+
+## Tuning knobs
+
+- `CONFIG.perkText` in `engine.js`: optional line on the Act-complete card (for example
+  "Show your server for a sticker"). Blank by default. Keep prizes away from alcohol.
+- Each chapter's difficulty lives at the top of its `create()`: throw gaps, beat pattern,
+  rock spawn rate, breath and wave timing.
+- Saves are in `localStorage` under `tempestTales.v1`.
