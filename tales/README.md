@@ -48,15 +48,28 @@ Copy a chapter file, change the text and the one mechanic, and add a `<script>` 
 `index.html` after the others. `result()` returns `{ score: 0..1, stat }`; stars come from
 `CONFIG.starThresholds` in `engine.js` (0.3 / 0.6 / 0.85).
 
+## Silent-film vignettes
+
+`films.js` holds short grayscale "silent film" scenes that carry the story between chapters:
+a scene, an intertitle card, a scene, a card — about 12 seconds, tap to skip. They play when
+moving forward (Set sail, Next chapter, end of the act), not when replaying from the chapter list.
+Film ids: `before-N` plays before chapter N; `act-N-end` plays after the act's last chapter.
+Actors: `person()` (hats: tricorn, captain, bandana, hood; moods; mug, lantern, spyglass) and `ship()`.
+
+Act I story: you spill Captain Blackwater's rum (1), she hires you for your footwork (2), the ship
+flees something with black sails and the helmsman gets bonked so you steer (3), the ship breaks up
+on a rock and only you swim for the light (4), and a hooded stranger with a lantern finds you.
+
 ## Happy hour card QR and the doubloon
 
-The QR code on the happy hour card opens `tales/?hh`, so scans from the card can be told apart
-from other visits. Finishing every chapter currently in the game shows a gold doubloon that says
+The QR code on the happy hour card opens `tales/card/`: the same game (`card/index.html` is a copy
+of `index.html` with `<base href="../">`; keep them in sync), counted as its own page. Finishing every chapter currently in the game shows a gold doubloon that says
 "Ask your server what you've won." It stays reachable from the title screen afterward. Today
 that means finishing Act I; when Acts II and III are added it moves to the end of Chapter 12.
 
-Counting is off until `CONFIG.goatcounter` in `engine.js` is set to a GoatCounter site code.
-Then it records: page visits, `scan-happy-hour-card`, `chapter-N-finished`, and `doubloon-won`.
+Counting is off until a token is set in `engine.js`: `CONFIG.cloudflareToken` (Cloudflare Web
+Analytics, free: page views and visits, card scans show as /tales/card/) and/or `CONFIG.goatcounter`,
+which also records: page visits, `scan-happy-hour-card`, `chapter-N-finished`, and `doubloon-won`.
 No cookies and no personal data; it counts visits, not people's names.
 
 ## Tuning knobs

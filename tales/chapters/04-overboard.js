@@ -133,15 +133,31 @@ Tales.register({
         g.save(); g.translate(px, py);
         if (tumbleSpin > 0) g.rotate(tumbleSpin * 9);
         if (under) {
-          g.rotate(0.1);
-          const kick = Math.sin(t * 14) * 8;
-          kit.line([[-26, 0], [-44, kick]], 3.5, P);
-          kit.line([[-26, 3], [-44, -kick]], 3.5, P);
-          kit.shape((c) => c.ellipse(0, 0, 30, 11, 0, 0, Math.PI * 2), "#2f6f8f", 2.6, P);
-          kit.shape((c) => c.arc(32, -2, 12, 0, Math.PI * 2), P, 2.6);
-          kit.face(34, -3, 0.5, "puff", 0, 1);
-          g.fillStyle = "rgba(241,230,204,.7)";
-          for (let i = 0; i < 5; i += 1) { g.beginPath(); g.arc(38 + ((t * 30 + i * 9) % 20), -12 - ((t * 60 + i * 17) % 60), 2.5 + (i % 2), 0, Math.PI * 2); g.fill(); }
+          // Side-view breaststroke: arms sweep forward and out, legs flutter, cheeks puffed.
+          g.rotate(0.06 + Math.sin(t * 2.5) * 0.04);
+          g.scale(1.35, 1.35);
+          const ph = (t * 1.6) % 1;
+          const reach = ph < 0.45 ? ph / 0.45 : 1 - (ph - 0.45) / 0.55;
+          const glide = Math.sin(ph * Math.PI * 2) * 2;
+          const kick = Math.sin(t * 12);
+          // Far leg and far arm first (slightly darker), then body, then near limbs.
+          const leg = (k, w, col) => kit.line([[-24, 2], [-40, 4 + k * 7], [-56, 2 - k * 9], [-63, -k * 11]], w, col);
+          const arm = (r, w, col, dy) => kit.line([[16, -5 + dy], [16 + 18 * r, -2 + dy - 8 * (1 - r)], [16 + 34 * r, 2 + dy + 10 * (1 - r)]], w, col);
+          leg(-kick, 6, "#9fb9b4");
+          arm(reach * 0.9, 5, "#9fb9b4", 3);
+          kit.shape((c) => { c.moveTo(-26, -6); c.quadraticCurveTo(-4, -12 + glide, 20, -9); c.quadraticCurveTo(28, 0, 18, 7); c.quadraticCurveTo(-6, 9, -26, 5); c.closePath(); }, "#2f6f8f", 2.6, P);
+          kit.shape((c) => c.rect(-30, -6, 12, 12), "#7a5634", 2, P);
+          leg(kick, 6.5, P);
+          arm(reach, 5.5, P, 0);
+          // Head with a red bandana and puffed cheeks.
+          kit.shape((c) => c.arc(32, -9, 12, 0, Math.PI * 2), P, 1.5);
+          kit.shape((c) => { c.moveTo(21, -13); c.quadraticCurveTo(31, -25, 43, -14); c.quadraticCurveTo(32, -17, 21, -13); }, "#b8402a", 1);
+          kit.line([[22, -15], [14, -20 + Math.sin(t * 8) * 2], [9, -16 + Math.sin(t * 8 + 1) * 2]], 2, "#b8402a", true);
+          g.fillStyle = kit.INK; g.beginPath(); g.arc(37.5, -10.5, 1.6, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "rgba(216,140,110,.6)"; g.beginPath(); g.arc(37, -4.5, 3.6, 0, Math.PI * 2); g.fill();
+          kit.line([[41.5, -4], [43.5, -3.5]], 1, kit.INK, true);
+          g.fillStyle = "rgba(241,230,204,.75)";
+          for (let i = 0; i < 6; i += 1) { g.beginPath(); g.arc(46 + ((t * 26 + i * 11) % 16), -14 - ((t * 55 + i * 19) % 70), 1.8 + (i % 3), 0, Math.PI * 2); g.fill(); }
         } else {
           const stroke = Math.sin(t * 6) * 12;
           kit.line([[-8, 4], [-24, stroke]], 3.5, P);

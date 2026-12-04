@@ -18,7 +18,10 @@
     // Optional line on the act-complete card, e.g. "Show your server for a Tempest sticker".
     perkText: "",
     starThresholds: [0.3, 0.6, 0.85],
-    // GoatCounter site code (the "CODE" in CODE.goatcounter.com). Blank = no counting at all.
+    // Optional visit counting. Blank = no counting at all.
+    // Cloudflare Web Analytics site token (free, page views and visits; card scans show as /tales/card/).
+    cloudflareToken: "",
+    // GoatCounter site code (the "CODE" in CODE.goatcounter.com); also records custom events.
     goatcounter: "",
     hintSeconds: 3.2,
   };
@@ -42,7 +45,7 @@
 
   // ---------- Counting (optional, privacy-friendly: no cookies, no personal data) ----------
   // Counts visits, scans from the happy hour card (?hh), chapters finished, and doubloons won.
-  const fromCard = /[?&]hh\b/.test(location.search);
+  const fromCard = /[?&]hh\b/.test(location.search) || /\/card\/?$/.test(location.pathname);
   const pending = [];
   function track(name) {
     if (!CONFIG.goatcounter) return;
@@ -51,6 +54,13 @@
     else pending.push(name);
   }
   function startCounting() {
+    if (CONFIG.cloudflareToken) {
+      const cf = document.createElement("script");
+      cf.defer = true;
+      cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+      cf.setAttribute("data-cf-beacon", JSON.stringify({ token: CONFIG.cloudflareToken }));
+      document.head.appendChild(cf);
+    }
     if (!CONFIG.goatcounter) return;
     window.goatcounter = { no_onload: true };
     const sc = document.createElement("script");
@@ -137,9 +147,10 @@
   const MELODY = [];
   SONG.forEach(([n, len]) => { MELODY.push(n); for (let i = 1; i < len; i += 1) MELODY.push(null); });
   const Music = {
-    timer: null, next: 0, step: 0, eighth: 0.3,
-    start(bpm, delay = 0, step = 0) {
+    timer: null, next: 0, step: 0, eighth: 0.3, voice: "band",
+    start(bpm, delay = 0, step = 0, voice = "band") {
       Music.stop();
+      Music.voice = voice;
       const a = ctx(); if (!a) return;
       Music.eighth = 60 / bpm / 2;
       Music.next = a.currentTime + Math.max(0.03, delay);
@@ -152,8 +163,17 @@
       while (Music.next < a.currentTime + 0.12) {
         const s = Music.step, t = Music.next, e = Music.eighth;
         const n = MELODY[s];
-        if (n) tone(midi(n + 12), e * 1.6, "square", 0.018, null, t);
         const inBar = s % 8;
+        if (Music.voice === "piano") {
+          // Silent-film piano: softer, no drums, a little oom-pah in the left hand.
+          if (n) tone(midi(n + 12), e * 2.4, "triangle", 0.05, null, t);
+          if (inBar === 0 || inBar === 4) tone(midi(BASS[Math.floor(s / 8) % 8] - 12), e * 1.6, "triangle", 0.05, null, t);
+          if (inBar === 2 || inBar === 6) { const r = BASS[Math.floor(s / 8) % 8]; tone(midi(r + 3), e, "triangle", 0.025, null, t); tone(midi(r + 7), e, "triangle", 0.025, null, t); }
+          Music.step = (s + 1) % MELODY.length;
+          Music.next += e;
+          continue;
+        }
+        if (n) tone(midi(n + 12), e * 1.6, "square", 0.018, null, t);
         if (inBar === 0 || inBar === 4) { tone(midi(BASS[Math.floor(s / 8) % 8] - 12), e * 1.8, "triangle", 0.07, null, t); tone(120, 0.1, "sine", 0.09, 45, t); }
         if (inBar === 2 || inBar === 6) { tone(midi(BASS[Math.floor(s / 8) % 8]), e * 0.9, "triangle", 0.04, null, t); hiss(0.05, 0.025, t); }
         if (inBar % 2) hiss(0.02, 0.01, t, 8000);
@@ -547,6 +567,7 @@
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
   function onDown(e) {
+    if (state === "film") { e.preventDefault(); endFilm(); return; }
     if (state !== "play") return;
     e.preventDefault();
     const p = local(e);
@@ -616,6 +637,117 @@
     g.restore();
   }
 
+  // ---------- Silent-film vignettes ----------
+  // A film is a list of shots: { dur, draw(g, t, api) } scenes and { dur, card: "text" } intertitles.
+  // Shown in grayscale with an iris wipe, flicker, scratches and dust. Tap to skip.
+  const films = {};
+  let film = null; // { shots, i, t, done }
+  function filmFor(id) { return films[id] || null; }
+  function playFilm(id, done) {
+    const f = filmFor(id);
+    if (!f) { done(); return; }
+    film = { shots: f.shots, i: 0, t: 0, total: 0, done };
+    resize();
+    kit.pops = []; kit.bits = [];
+    canvas.style.filter = "grayscale(1) sepia(.22) contrast(1.12)";
+    show("film");
+    state = "film";
+    resetClock = true;
+    Music.start(84, 0.1, 0, "piano");
+    track(`film-${id}`);
+  }
+  function endFilm() {
+    if (!film) return;
+    const done = film.done;
+    film = null;
+    canvas.style.filter = "";
+    Music.stop();
+    done();
+  }
+  function wrapText(str, maxW, size) {
+    g.font = `italic 700 ${size}px Georgia, "Times New Roman", serif`;
+    const words = str.split(" "); const lines = []; let line = "";
+    for (const w of words) {
+      const test = line ? `${line} ${w}` : w;
+      if (g.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  function drawCard(text, t, dur) {
+    const W = view.w, H = view.h;
+    g.fillStyle = "#0d0c0a"; g.fillRect(-20, -20, W + 40, H + 40);
+    const a = Math.min(1, t / 0.35, (dur - t) / 0.3);
+    g.save();
+    g.globalAlpha = Math.max(0, a);
+    // Ornamental double border with corner flourishes.
+    const m = Math.min(W, H) * 0.08, bw = W - 2 * m, bh = Math.min(H * 0.5, W * 1.05);
+    const by = (H - bh) / 2;
+    g.strokeStyle = "#efe6d0"; g.lineWidth = 3; g.strokeRect(m, by, bw, bh);
+    g.lineWidth = 1.2; g.strokeRect(m + 9, by + 9, bw - 18, bh - 18);
+    for (const [cx, cy, sx, sy] of [[m, by, 1, 1], [m + bw, by, -1, 1], [m, by + bh, 1, -1], [m + bw, by + bh, -1, -1]]) {
+      g.beginPath(); g.arc(cx + sx * 22, cy + sy * 22, 9, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(cx + sx * 31, cy + sy * 22); g.lineTo(cx + sx * 60, cy + sy * 22); g.moveTo(cx + sx * 22, cy + sy * 31); g.lineTo(cx + sx * 22, cy + sy * 60); g.stroke();
+    }
+    const size = Math.min(30, W * 0.072);
+    const lines = text.split("\n").flatMap((p) => wrapText(p, bw - 70, size));
+    g.fillStyle = "#efe6d0"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = `italic 700 ${size}px Georgia, "Times New Roman", serif`;
+    const lh = size * 1.32, y0 = H / 2 - ((lines.length - 1) * lh) / 2;
+    lines.forEach((ln, i) => g.fillText(ln, W / 2, y0 + i * lh));
+    g.restore();
+  }
+  function filmEffects(t, shotT, dur, isCard) {
+    const W = view.w, H = view.h;
+    // Iris in/out on scenes.
+    if (!isCard) {
+      const open = Math.min(1, shotT / 0.5, (dur - shotT) / 0.45);
+      if (open < 1) {
+        const r = Math.max(0, open) * Math.hypot(W, H) * 0.6;
+        g.fillStyle = "#0d0c0a";
+        g.beginPath(); g.rect(-20, -20, W + 40, H + 40); g.arc(W / 2, H * 0.45, r, 0, Math.PI * 2, true); g.fill("evenodd");
+      }
+      kit.vignette(0.6);
+    }
+    // Flicker.
+    const fl = (Math.sin(t * 61) + Math.sin(t * 37.3)) * 0.5;
+    g.fillStyle = fl > 0 ? `rgba(255,250,235,${fl * 0.05})` : `rgba(0,0,0,${-fl * 0.07})`;
+    g.fillRect(-20, -20, W + 40, H + 40);
+    // Scratches and dust, re-rolled about 12 times a second.
+    const f = Math.floor(t * 12);
+    const rnd = (n) => { const x = Math.sin(f * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
+    g.strokeStyle = "rgba(240,235,220,.28)"; g.lineWidth = 1;
+    for (let i = 0; i < 2; i += 1) if (rnd(i) > 0.45) { const x = rnd(i + 5) * W; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (rnd(i + 9) - 0.5) * 6, H); g.stroke(); }
+    g.fillStyle = "rgba(20,18,15,.55)";
+    for (let i = 0; i < 5; i += 1) if (rnd(i + 20) > 0.55) { g.beginPath(); g.arc(rnd(i + 30) * W, rnd(i + 40) * H, 0.8 + rnd(i + 50) * 2.2, 0, Math.PI * 2); g.fill(); }
+    // Rounded black gate around the frame.
+    g.fillStyle = "#0d0c0a";
+    g.beginPath(); g.rect(-20, -20, W + 40, H + 40);
+    const inset = 7, rr = 22;
+    g.roundRect ? g.roundRect(inset, inset, W - 2 * inset, H - 2 * inset, rr) : g.rect(inset, inset, W - 2 * inset, H - 2 * inset);
+    g.fill("evenodd");
+    if (t > 0.6) {
+      g.fillStyle = "rgba(239,230,208,.55)"; g.font = "italic 14px Georgia, serif"; g.textAlign = "right"; g.textBaseline = "alphabetic";
+      g.fillText("tap to skip ›", W - 20, H - 20 - (window.visualViewport ? 0 : 0));
+    }
+  }
+  function drawFilm(dt) {
+    film.t += dt; film.total += dt;
+    let shot = film.shots[film.i];
+    while (shot && film.t >= shot.dur) { film.t -= shot.dur; film.i += 1; shot = film.shots[film.i]; }
+    if (!shot) { endFilm(); return; }
+    // Hand-cranked feel: scene time advances in 16 fps steps, frame jitters slightly.
+    const tq = Math.floor(film.t * 16) / 16;
+    shapeCounter = 0;
+    boil = Math.floor(film.total * BOIL_FPS);
+    g.save();
+    g.translate(0, (Math.floor(film.total * 12) % 3 - 1) * 0.8);
+    if (shot.card) drawCard(shot.card, film.t, shot.dur);
+    else shot.draw(g, tq, api);
+    g.restore();
+    filmEffects(film.total, film.t, shot.dur, !!shot.card);
+  }
+
   // ---------- Game loop ----------
   const reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   let state = "title";
@@ -626,7 +758,10 @@
     if (resetClock) { last = now; resetClock = false; }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (state === "play" && current) {
+    if (state === "film" && film) {
+      drawFilm(dt);
+      clearFrameInput();
+    } else if (state === "play" && current) {
       current.t += dt;
       const game = current.game;
       game.update(dt, input, current.t);
@@ -660,7 +795,7 @@
   }
 
   // ---------- Screens ----------
-  const screens = ["title", "log", "end", "pause", "share", "doubloon"];
+  const screens = ["title", "log", "end", "pause", "share", "doubloon"]; // "film" and "play" use the canvas only
   function show(name) {
     for (const s of screens) $(s).hidden = s !== name;
     $("hud").hidden = !(name === "play" || name === "pause");
@@ -734,6 +869,13 @@
     $("logText").textContent = ch.log;
     show("log");
     state = "log";
+  }
+
+  // Moving forward through the story plays the film that leads into a chapter.
+  function openStory(index) { playFilm(`before-${chapters[index].id}`, () => openLog(index)); }
+  function finishAct() {
+    const act = chapters[chapters.length - 1].act;
+    playFilm(`act-${act}-end`, () => { if (everyChapterDone()) openDoubloon(); else openShare(true); });
   }
 
   function startChapter() {
@@ -817,7 +959,7 @@
     document.addEventListener("touchmove", (e) => { if (!e.target.closest(".screen")) e.preventDefault(); }, { passive: false });
 
     $("rerollBtn").addEventListener("click", () => { save.name = rollName(); persist(); $("pirateName").textContent = save.name; SFX.good(); });
-    $("startBtn").addEventListener("click", () => openLog(Object.keys(save.stars).length >= chapters.length ? 0 : nextIndex()));
+    $("startBtn").addEventListener("click", () => openStory(Object.keys(save.stars).length >= chapters.length ? 0 : nextIndex()));
     $("soundBtn").addEventListener("click", () => { save.music = !save.music; persist(); renderTitle(); SFX.good(); if (!save.music) Music.stop(); });
     $("log").addEventListener("click", startChapter);
     $("pauseBtn").addEventListener("click", pause);
@@ -825,8 +967,8 @@
     $("pauseSound").addEventListener("click", () => { save.music = !save.music; persist(); $("pauseSound").textContent = `Sound: ${save.music ? "on" : "off"}`; });
     $("quitBtn").addEventListener("click", () => { state = "title"; renderTitle(); show("title"); });
     $("nextBtn").addEventListener("click", () => {
-      if (current.index === chapters.length - 1) { if (everyChapterDone()) openDoubloon(); else openShare(true); }
-      else openLog(current.index + 1);
+      if (current.index === chapters.length - 1) finishAct();
+      else openStory(current.index + 1);
     });
     $("replayBtn").addEventListener("click", () => openLog(current.index));
     $("showBtn").addEventListener("click", () => openShare(false));
@@ -857,8 +999,9 @@
 
   window.Tales = {
     register(ch) { chapters.push(ch); },
+    film(id, shots) { films[id] = { shots }; },
     boot,
     // For tests and tuning.
-    _debug: { get state() { return state; }, get current() { return current; }, get save() { return save; }, chapters, input, CONFIG },
+    _debug: { get film() { return film; }, playFilm, get state() { return state; }, get current() { return current; }, get save() { return save; }, chapters, input, CONFIG },
   };
 })();

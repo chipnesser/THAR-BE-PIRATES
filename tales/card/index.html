@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Happy hour card entrance: same game as ../index.html, counted separately. Keep in sync. -->
+  <base href="../">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1d1a16">
+  <meta name="description" content="Tempest Tales: a pirate story told in one-minute chapters.">
+  <title>Tempest Tales</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <canvas id="game" aria-label="Tempest Tales chapter"></canvas>
+
+    <div id="hud" hidden>
+      <div id="timer"><div id="timerFill"></div></div>
+      <div id="hudText"></div>
+      <button id="pauseBtn" class="icon" aria-label="Pause">II</button>
+    </div>
+
+    <!-- Title / chapter map -->
+    <section id="title" class="screen card-screen">
+      <p class="eyebrow">Tempest Oyster Bar presents</p>
+      <h1>Tempest<br>Tales</h1>
+      <p class="sub">A pirate story in one-minute chapters</p>
+      <div id="previously" hidden>
+        <p class="eyebrow">Previously, on Tempest Tales…</p>
+        <p id="previouslyText" class="cliff"></p>
+      </div>
+      <div class="namecard">
+        <p class="eyebrow">Your pirate name</p>
+        <p id="pirateName">—</p>
+        <button id="rerollBtn" class="ghost">Roll a new name</button>
+      </div>
+      <button id="startBtn" class="primary">Set sail</button>
+      <button id="doubloonBtn" class="ghost" hidden>Your gold doubloon</button>
+      <ol id="chapterList" aria-label="Chapters"></ol>
+      <button id="soundBtn" class="ghost small">Sound: off</button>
+    </section>
+
+    <!-- Ship's log intro before each chapter -->
+    <section id="log" class="screen card-screen" hidden>
+      <p class="eyebrow" id="logAct"></p>
+      <h2 id="logTitle"></h2>
+      <p id="logText" class="log"></p>
+      <p class="tapon">Tap to begin</p>
+    </section>
+
+    <!-- End of chapter -->
+    <section id="end" class="screen card-screen" hidden>
+      <p class="eyebrow" id="endEyebrow"></p>
+      <h2 id="endTitle"></h2>
+      <p id="stars" class="stars" aria-live="polite"></p>
+      <p id="endStat" class="stat"></p>
+      <p id="endQuip" class="quip"></p>
+      <p id="endCliff" class="cliff"></p>
+      <button id="nextBtn" class="primary">Next chapter</button>
+      <div class="row">
+        <button id="showBtn" class="ghost">Show the table</button>
+        <button id="replayBtn" class="ghost">Replay</button>
+      </div>
+      <button id="mapBtn" class="ghost small">All chapters</button>
+    </section>
+
+    <!-- Pause: the drinks arrived -->
+    <section id="pause" class="screen card-screen" hidden>
+      <h2>The tide will wait.</h2>
+      <p class="log">Drinks here? Your progress is saved. Pick up this chapter any time.</p>
+      <button id="resumeBtn" class="primary">Back to it</button>
+      <button id="quitBtn" class="ghost">Save and quit</button>
+      <button id="pauseSound" class="ghost small">Sound: on</button>
+    </section>
+
+    <!-- The treasure: shown once every chapter in the game is finished -->
+    <section id="doubloon" class="screen" hidden>
+      <div class="coin" aria-hidden="true">
+        <svg viewBox="0 0 200 200" width="100%" height="100%">
+          <defs>
+            <radialGradient id="gold" cx="38%" cy="32%" r="75%">
+              <stop offset="0" stop-color="#fff0b3"/><stop offset=".45" stop-color="#e6b744"/><stop offset="1" stop-color="#9c6a14"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="94" fill="url(#gold)" stroke="#1d1a16" stroke-width="5"/>
+          <circle cx="100" cy="100" r="80" fill="none" stroke="#1d1a16" stroke-width="2.5" stroke-dasharray="3 5"/>
+          <circle cx="100" cy="100" r="70" fill="none" stroke="#7a5212" stroke-width="2"/>
+          <g fill="none" stroke="#1d1a16" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M62 132 L138 68 M62 68 L138 132"/>
+            <path d="M76 92 Q76 60 100 58 Q124 60 124 92 Q124 108 114 112 L114 122 L86 122 L86 112 Q76 108 76 92 Z" fill="#f4d47a"/>
+          </g>
+          <circle cx="90" cy="92" r="8" fill="#1d1a16"/><circle cx="110" cy="92" r="8" fill="#1d1a16"/>
+          <path d="M100 100 L95 109 L105 109 Z" fill="#1d1a16"/>
+          <path d="M92 116 L92 122 M100 116 L100 122 M108 116 L108 122" stroke="#1d1a16" stroke-width="2.5"/>
+          <ellipse cx="72" cy="58" rx="22" ry="9" fill="#fff8d8" opacity=".55" transform="rotate(-30 72 58)"/>
+        </svg>
+      </div>
+      <p class="treasure">Ask your server what you've won.</p>
+      <button id="doubloonCard" class="ghost light">Show my captain's card</button>
+      <button id="doubloonBack" class="primary">Back</button>
+    </section>
+
+    <!-- Big shareable card -->
+    <section id="share" class="screen" hidden>
+      <div class="bigcard">
+        <p class="eyebrow">Tempest Tales</p>
+        <p id="shareName" class="bigname"></p>
+        <p id="shareRank" class="rank"></p>
+        <p id="shareStars" class="stars"></p>
+        <p id="shareLine" class="quip"></p>
+        <p id="shareStamp" class="stamp"></p>
+      </div>
+      <button id="shareClose" class="primary">Back</button>
+    </section>
+  </main>
+
+  <script src="engine.js"></script>
+  <script src="chapters/01-tavern.js"></script>
+  <script src="chapters/02-shanty.js"></script>
+  <script src="chapters/03-tempest.js"></script>
+  <script src="chapters/04-overboard.js"></script>
+  <script src="films.js"></script>
+  <script>Tales.boot();</script>
+</body>
+</html>
