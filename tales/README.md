@@ -26,6 +26,14 @@ Desktop testing: arrow keys swipe/steer, Space taps or holds.
 | 11 | The Kraken | Tap the tentacles before they grab your crew | 45s |
 | 12 | The Harbor Run | Drag the ship along the chart home; dodge the serpents | up to 45s |
 
+## Tavern games
+
+Always open from the chapter list, outside the story and the treasure count. Register a chapter with
+`bonus: true` (and a string `id`) to add one; best stars are saved under `save.bonus`.
+
+- **Liar's Dice** (`chapters/bonus-liars-dice.js`) — three dice each against One-Eyed Mags. Bid on the
+  whole table, or call LIAR!; whoever's wrong loses a die. Mags bids from her own dice plus the odds.
+
 The choice in chapter 9 is saved and picks one of three endings in the Act III finale.
 
 Every chapter ends on a cliffhanger, saves progress on the phone, and can't be failed:

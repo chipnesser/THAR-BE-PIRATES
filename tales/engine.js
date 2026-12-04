@@ -32,7 +32,7 @@
   function load() {
     try {
       const data = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
-      return { name: data.name || "", stars: data.stars || {}, last: data.last || 0, music: data.music !== false, doubloon: data.doubloon || null, choice: data.choice || null };
+      return { name: data.name || "", stars: data.stars || {}, last: data.last || 0, music: data.music !== false, doubloon: data.doubloon || null, choice: data.choice || null, bonus: data.bonus || {} };
     } catch (e) {
       return { name: "", stars: {}, last: 0, music: true };
     }
@@ -798,6 +798,7 @@
   }
   // The treasure unlocks when every chapter currently in the game has been finished
   // (the end of the last act built so far; it moves to Chapter 12 as acts are added).
+  const bonus = [];   // tavern games: always open, outside the story and the treasure count
   function everyChapterDone() { return chapters.length > 0 && chapters.every((c) => save.stars[c.id] !== undefined); }
   function openDoubloon() {
     show("doubloon");
@@ -846,6 +847,20 @@
       if (unlocked) li.querySelector("button").addEventListener("click", () => openLog(i));
       list.appendChild(li);
     });
+    // Tavern games sit outside the story: always open, no stars toward the treasure.
+    if (bonus.length) {
+      const head = document.createElement("li");
+      head.className = "act";
+      head.textContent = "Tavern games · while you wait";
+      list.appendChild(head);
+      bonus.forEach((c, i) => {
+        const li = document.createElement("li");
+        const best = (save.bonus || {})[c.id];
+        li.innerHTML = `<span class="num">⚀</span><button>${c.title}</button><span class="mini">${best === undefined ? "" : starString(best)}</span>`;
+        li.querySelector("button").addEventListener("click", () => openBonus(i));
+        list.appendChild(li);
+      });
+    }
     // Teaser for the acts not built yet.
     const next = document.createElement("li");
     next.className = "act";
@@ -859,6 +874,16 @@
     const ch = chapters[index];
     current = { ch, index, game: null, t: 0 };
     $("logAct").textContent = `Act ${ch.act} · Chapter ${index + 1}`;
+    $("logTitle").textContent = ch.title;
+    $("logText").textContent = ch.log;
+    show("log");
+    state = "log";
+  }
+
+  function openBonus(i) {
+    const ch = bonus[i];
+    current = { ch, index: -1, bonusIndex: i, game: null, t: 0 };
+    $("logAct").textContent = "Tavern game";
     $("logTitle").textContent = ch.title;
     $("logText").textContent = ch.log;
     show("log");
@@ -903,6 +928,25 @@
     const result = game.result();
     const score = Math.max(0, Math.min(1, result.score));
     const stars = CONFIG.starThresholds.filter((x) => score >= x).length;
+    const isBonus = current.bonusIndex !== undefined;
+    if (isBonus) {
+      save.bonus = save.bonus || {};
+      save.bonus[ch.id] = Math.max(save.bonus[ch.id] || 0, stars);
+      persist();
+      track(`bonus-${ch.id}-finished`);
+      $("endEyebrow").textContent = `Tavern game · ${ch.title}`;
+      $("endTitle").textContent = result.title || ["Fleeced.", "Close one.", "Sharp play.", "Card shark."][stars];
+      $("stars").innerHTML = starString(stars);
+      $("endStat").textContent = result.stat || "";
+      $("endQuip").textContent = pick(ch.quips[stars]);
+      $("endCliff").textContent = ch.cliffhanger;
+      $("nextBtn").textContent = "Back to the map";
+      current.stars = stars;
+      show("end");
+      if (stars) setTimeout(SFX.star, 150);
+      haptic(30);
+      return;
+    }
     const prev = save.stars[ch.id];
     save.stars[ch.id] = Math.max(prev || 0, stars);
     save.last = ch.id;
@@ -971,10 +1015,11 @@
     $("pauseSound").addEventListener("click", () => { save.music = !save.music; persist(); $("pauseSound").textContent = `Sound: ${save.music ? "on" : "off"}`; });
     $("quitBtn").addEventListener("click", () => { state = "title"; renderTitle(); show("title"); });
     $("nextBtn").addEventListener("click", () => {
+      if (current.bonusIndex !== undefined) { state = "title"; renderTitle(); show("title"); return; }
       if (current.index === chapters.length - 1) finishAct();
       else openStory(current.index + 1);
     });
-    $("replayBtn").addEventListener("click", () => openLog(current.index));
+    $("replayBtn").addEventListener("click", () => (current.bonusIndex !== undefined ? openBonus(current.bonusIndex) : openLog(current.index)));
     $("showBtn").addEventListener("click", () => openShare(false));
     $("mapBtn").addEventListener("click", () => { state = "title"; renderTitle(); show("title"); });
     $("doubloonBtn").addEventListener("click", openDoubloon);
@@ -1006,10 +1051,10 @@
   };
 
   window.Tales = {
-    register(ch) { chapters.push(ch); },
+    register(ch) { (ch.bonus ? bonus : chapters).push(ch); },
     film(id, shots) { films[id] = { shots }; },
     boot,
     // For tests and tuning.
-    _debug: { get film() { return film; }, playFilm, get state() { return state; }, get current() { return current; }, get save() { return save; }, chapters, input, CONFIG },
+    _debug: { get film() { return film; }, playFilm, get state() { return state; }, get current() { return current; }, get save() { return save; }, chapters, bonus, openBonus, input, CONFIG },
   };
 })();
