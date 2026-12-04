@@ -1,7 +1,7 @@
 # Tempest Tales
 
 A pirate story told in one-minute chapters, built for guests waiting on their first round.
-Acts I and II are built (chapters 1–8); Act III is next. The original Thar Be Pirates game still lives at the repo root.
+All three acts are built (chapters 1–12). The original Thar Be Pirates game still lives at the repo root.
 
 ## Play
 
@@ -9,7 +9,7 @@ Open `tales/index.html` (no build step, no dependencies). On GitHub Pages it is 
 `/THAR-BE-PIRATES/tales/`. Portrait phone first; on a wide screen it sits in a phone-shaped frame.
 Desktop testing: arrow keys swipe/steer, Space taps or holds.
 
-## Act I
+## Chapters
 
 | # | Chapter | Verb | Length |
 | --- | --- | --- | --- |
@@ -20,7 +20,13 @@ Desktop testing: arrow keys swipe/steer, Space taps or holds.
 | 5 | The Oyster Beds | Slice oysters (not crabs); one glints with the black pearl | 45s |
 | 6 | The Parrot Knows | Repeat the parrot's pattern on four carved stones | 50s |
 | 7 | The Dark Cave | Drag the lantern to find chalk marks; don't linger on skeletons | 45s |
-| 8 | Mutiny | Tap the side the first mate's blade comes from as it flashes | 45s |
+| 8 | Mutiny | Tap the side Crane's blade comes from; ten parries disarm him | 45s |
+| 9 | The Sea Witch | Answer three riddles, then choose: keep, trade or return the pearl | up to 80s |
+| 10 | Cannon Fire | Pull back like a slingshot, aim the arc, let go to fire | 45s |
+| 11 | The Kraken | Tap the tentacles before they grab your crew | 45s |
+| 12 | The Harbor Run | Drag the ship along the chart home; dodge the serpents | up to 45s |
+
+The choice in chapter 9 is saved and picks one of three endings in the Act III finale.
 
 Every chapter ends on a cliffhanger, saves progress on the phone, and can't be failed:
 a bad run costs stars and earns a roast, but the story moves on.

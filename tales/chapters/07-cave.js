@@ -24,7 +24,9 @@ Tales.register({
       const W = api.w, H = api.h;
       const spot = () => ({ x: api.rand(0.14, 0.86) * W, y: api.rand(0.18, 0.86) * H });
       const far = (a, list, d) => list.every((b) => Math.hypot(a.x - b.x, a.y - b.y) > d);
-      let mark; do { mark = spot(); } while (Math.hypot(mark.x - lx, mark.y - ly) < H * 0.3);
+      // The first mark is closer, so the idea clicks fast.
+      const minD = chambers === 0 ? H * 0.18 : H * 0.3;
+      let mark; do { mark = spot(); } while (Math.hypot(mark.x - lx, mark.y - ly) < minD || (chambers === 0 && Math.hypot(mark.x - lx, mark.y - ly) > H * 0.35));
       const things = [mark];
       const skel = [];
       for (let i = 0; i < Math.min(4, 2 + Math.floor(chambers / 2)); i += 1) {
@@ -108,7 +110,25 @@ Tales.register({
         g.fillStyle = grd; g.fillRect(-20, -20, W + 40, H + 40);
         g.fillStyle = "rgba(10,9,8,.97)";
         g.beginPath(); g.rect(-20, -20, W + 40, H + 40); g.arc(lx, ly, r, 0, Math.PI * 2, true); g.fill("evenodd");
-        kit.splash(lx, ly, r * 0.5, r * 0.45, "#e0b04a", 0.16, 6);
+        // Warmer, warmer: the flame brightens as you near the chalk mark.
+        const near = Math.max(0, 1 - Math.hypot(m.x - lx, m.y - ly) / (R * 3));
+        kit.splash(lx, ly, r * (0.5 + near * 0.35), r * (0.45 + near * 0.3), "#e0b04a", 0.16 + near * 0.3, 6);
+        if (near > 0.45) {
+          // Faint chalk dust glinting through the dark.
+          g.fillStyle = `rgba(241,230,204,${(near - 0.45) * 0.9})`;
+          for (let i = 0; i < 6; i += 1) { const a = t * 2 + i; g.fillRect(m.x + Math.cos(a * 1.7) * 30, m.y + Math.sin(a * 2.3) * 24, 2.5, 2.5); }
+        }
+        if (t < 3.6) {
+          // Show what to look for.
+          const a = Math.min(1, t * 3, (3.6 - t) * 2.5);
+          g.save(); g.globalAlpha = a;
+          const sx = W / 2, sy = H * 0.3;
+          g.fillStyle = "rgba(61,56,49,.95)"; g.beginPath(); g.arc(sx, sy, 62, 0, Math.PI * 2); g.fill();
+          kit.line([[sx - 26, sy], [sx + 22, sy]], 5, P); kit.line([[sx + 8, sy - 14], [sx + 24, sy], [sx + 8, sy + 14]], 5, P);
+          kit.line([[sx - 30, sy - 30], [sx - 18, sy - 18]], 3, P); kit.line([[sx - 18, sy - 30], [sx - 30, sy - 18]], 3, P);
+          kit.text("Find marks like this", sx, sy + 86, 20, { color: P, outlineColor: kit.INK, italic: true });
+          g.restore();
+        }
         // The lantern itself.
         kit.line([[lx, ly - 26], [lx, ly - 18]], 2, P);
         kit.shape((c) => c.rect(lx - 9, ly - 18, 18, 22), "#e0b04a", 2, P);
