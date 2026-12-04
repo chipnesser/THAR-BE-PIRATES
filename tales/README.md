@@ -21,6 +21,19 @@ Desktop testing: arrow keys swipe/steer, Space taps or holds.
 Every chapter ends on a cliffhanger, saves progress on the phone, and can't be failed:
 a bad run costs stars and earns a roast, but the story moves on.
 
+## Look and sound
+
+Scratchy pen and ink with the occasional coarse brush of acrylic. Chapters draw with ordinary
+canvas path calls; `kit.shape` in `engine.js` re-renders them as bold, wobbly double pen lines
+that "boil" (shimmer) about 7 times a second. Mid-tone fills become woodcut hatching, very dark
+fills solid ink, and only a few accent colors (red, teal, gold, blue, amber) are painted, with a
+dry-brush texture. Helpers: `kit.face` (moods: angry, grin, shock, puff, calm), `kit.splash`
+(acrylic washes and glows), `kit.burst` (shards and spray), `kit.jolt` (screen jerk).
+
+Music is "Drunken Sailor" (traditional, public domain) as a small chiptune loop, on by default
+with a toggle on the title and pause screens. In Haul Away a drum thumps exactly as each knot
+reaches your hand. iPhones don't let web pages vibrate, so cues are sound plus screen jolts.
+
 ## Files
 
 - `engine.js` — everything shared: screens, input (taps, swipes, holds, drags), the ghost-finger

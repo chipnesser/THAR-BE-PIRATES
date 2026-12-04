@@ -6,6 +6,7 @@ Tales.register({
   log: "Ship's log, unknown hour. There is no ship. There is a light on a beach, very far away.",
   cliffhanger: "The light on the beach is a lantern. Someone is holding it.",
   duration: 50,
+  music: { bpm: 92, start: 0 },
   quips: [
     ["The tide carried you in. Eventually. Face-first.", "You reached the beach the way driftwood does."],
     ["Soggy, sputtering, alive.", "Half drowned. The good half made it."],
@@ -14,24 +15,35 @@ Tales.register({
   ],
   create(api) {
     const { kit } = api;
-    let progress = 0, breath = 1, under = false, gasping = 0, tumbles = 0, ducked = 0;
+    const P = kit.PAPER;
+    let progress = 0, breath = 1, under = false, gasping = 0, tumbles = 0, ducked = 0, tumbleSpin = 0;
     let finishedAt = null;
     const waves = [];
     let nextWave = 3.6;
+    const fish = Array.from({ length: 4 }, (_, i) => ({ x: Math.random(), y: 0.62 + i * 0.08, v: api.rand(0.04, 0.09) * (i % 2 ? 1 : -1) }));
+    const debris = [{ x: 0.12, kind: "barrel" }, { x: 0.7, kind: "plank" }];
 
     return {
       done: false,
       update(dt, input, t) {
+        for (const f of fish) { f.x = (f.x + f.v * dt + 1.2) % 1.2; }
+        for (const d of debris) d.x -= dt * 0.03;
+        tumbleSpin = Math.max(0, tumbleSpin - dt);
         if (finishedAt !== null) { if (t - finishedAt > 1.6) this.done = true; return; }
         gasping = Math.max(0, gasping - dt);
         const wantsUnder = input.down && gasping <= 0;
-        if (wantsUnder !== under) { under = wantsUnder; if (!under) api.sfx.splash(); }
+        if (wantsUnder !== under) {
+          under = wantsUnder;
+          kit.burst(api.w * 0.35, api.h * 0.42, P, 6, 160, 500);
+          api.sfx.splash();
+        }
         if (under) {
           breath -= dt / 3.4;
           progress += dt * 0.052;
           if (breath <= 0) {
             breath = 0; under = false; gasping = 1.1;
-            kit.pop("GASP!", api.w * 0.35, api.h * 0.36, kit.RED, 28);
+            kit.pop("GASP!", api.w * 0.35, api.h * 0.32, kit.RED, 32);
+            kit.jolt(6);
             api.sfx.bad(); api.haptic(50);
           }
         } else {
@@ -45,86 +57,104 @@ Tales.register({
           w.x += dt * 0.42;
           if (!w.hit && w.x >= 0.35) {
             w.hit = true;
-            if (under) { ducked += 1; kit.pop("Under it!", api.w * 0.35, api.h * 0.62, kit.TEAL, 22); api.sfx.good(); }
+            if (under) { ducked += 1; kit.pop("Under it!", api.w * 0.35, api.h * 0.6, kit.TEAL, 24); api.sfx.good(); kit.jolt(3); }
             else {
-              tumbles += 1; progress = Math.max(0, progress - 0.06);
-              kit.pop("TUMBLED!", api.w * 0.35, api.h * 0.3, kit.RED, 30);
+              tumbles += 1; progress = Math.max(0, progress - 0.06); tumbleSpin = 0.7;
+              kit.pop("TUMBLED!", api.w * 0.35, api.h * 0.28, kit.RED, 34);
+              kit.burst(api.w * 0.35, api.h * 0.4, P, 14, 280, 500);
+              kit.jolt(15);
               api.sfx.thud(); api.haptic(70);
             }
           }
         }
         for (let i = waves.length - 1; i >= 0; i -= 1) if (waves[i].x > 1.4) waves.splice(i, 1);
 
-        if (progress >= 1) { progress = 1; finishedAt = t; kit.pop("ASHORE!", api.w / 2, api.h * 0.3, kit.INK, 40); api.sfx.star(); }
-        this._t = t;
+        if (progress >= 1) { progress = 1; finishedAt = t; kit.pop("ASHORE!", api.w / 2, api.h * 0.28, kit.INK, 44); api.sfx.star(); }
       },
       hud() { return `${Math.round(progress * 100)}% to shore`; },
       draw(g, t) {
         const W = api.w, H = api.h;
         const sea = H * 0.42;
-        // Night sky with the distant lantern; the beach grows as you get closer.
-        g.fillStyle = "#26302f"; g.fillRect(0, 0, W, sea);
-        g.fillStyle = "rgba(241,230,204,.7)";
-        for (let i = 0; i < 24; i += 1) g.fillRect((i * 97) % W, (i * 53) % (sea * 0.8), 2, 2);
-        const beachX = W * (1.05 - progress * 0.45);
-        kit.shape((c) => { c.moveTo(beachX, sea); c.quadraticCurveTo(beachX + W * 0.2, sea - 30 - progress * 40, W + 20, sea - 10 - progress * 30); c.lineTo(W + 20, sea); c.closePath(); }, "#3d3a2c", 2, kit.PAPER);
-        const lx = beachX + W * 0.12, ly = sea - 22 - progress * 40;
-        const lg = g.createRadialGradient(lx, ly, 2, lx, ly, 40 + progress * 40);
-        lg.addColorStop(0, "rgba(255,214,120,.95)"); lg.addColorStop(1, "rgba(255,214,120,0)");
-        g.fillStyle = lg; g.beginPath(); g.arc(lx, ly, 40 + progress * 40, 0, Math.PI * 2); g.fill();
-        // Water.
-        g.fillStyle = "#1f4a49"; g.fillRect(0, sea, W, H - sea);
-        kit.hatch(0, sea, W, H - sea, 12, 0.18, -0.4);
-        // Surface line with the incoming waves (crests move left to right).
-        g.fillStyle = "#1f4a49"; g.strokeStyle = kit.PAPER; g.lineWidth = 3;
-        g.beginPath(); g.moveTo(0, H);
-        for (let x = 0; x <= W; x += 6) {
-          let y = sea + Math.sin(x * 0.04 + t * 3) * 4;
-          for (const w of waves) {
-            const d = (x / W - w.x) / 0.12;
-            y -= Math.exp(-d * d) * H * 0.12;
-          }
-          g.lineTo(x, y);
-        }
-        g.lineTo(W, H); g.closePath(); g.fill();
-        g.beginPath();
-        for (let x = 0; x <= W; x += 6) {
+        const surfaceY = (x) => {
           let y = sea + Math.sin(x * 0.04 + t * 3) * 4;
           for (const w of waves) { const d = (x / W - w.x) / 0.12; y -= Math.exp(-d * d) * H * 0.12; }
-          x ? g.lineTo(x, y) : g.moveTo(x, y);
+          return y;
+        };
+        // Night sky, moon, and the far beach with its lantern growing closer.
+        g.fillStyle = "#22292a"; g.fillRect(-20, -20, W + 40, sea + 20);
+        kit.splash(W * 0.22, H * 0.1, 26, 24, "#f1e6cc", 0.9, 2);
+        g.fillStyle = "rgba(241,230,204,.75)";
+        for (let i = 0; i < 26; i += 1) { const tw = Math.sin(t * 2 + i) > 0.6 ? 3 : 2; g.fillRect((i * 97) % W, (i * 53) % (sea * 0.8), tw, tw); }
+        const beachX = W * (1.05 - progress * 0.45);
+        kit.shape((c) => { c.moveTo(beachX, sea); c.quadraticCurveTo(beachX + W * 0.2, sea - 30 - progress * 40, W + 20, sea - 10 - progress * 30); c.lineTo(W + 20, sea); c.closePath(); }, "#3d3a2c", 2.5, P);
+        // Palm.
+        const palmX = beachX + W * 0.26, palmY = sea - 22 - progress * 32;
+        kit.line([[palmX, palmY], [palmX - 4, palmY - 24 - progress * 20], [palmX + 2, palmY - 44 - progress * 34]], 3, P);
+        for (let i = 0; i < 4; i += 1) {
+          const a = -2.6 + i * 0.75 + Math.sin(t + i) * 0.05, tx = palmX + 2, ty = palmY - 44 - progress * 34;
+          kit.line([[tx, ty], [tx + Math.cos(a) * 18, ty + Math.sin(a) * 12 - 4], [tx + Math.cos(a) * 30, ty + Math.sin(a) * 20 + 6]], 2.4, P);
         }
-        g.stroke();
-        // Warning: a crest that's about to reach you.
+        const lx = beachX + W * 0.12, ly = sea - 22 - progress * 40 + Math.sin(t * 1.3) * 2;
+        kit.splash(lx, ly, 26 + progress * 34, 22 + progress * 30, "#e0b04a", 0.5 + Math.sin(t * 9) * 0.05, 8);
+        kit.shape((c) => c.rect(lx - 5, ly - 6, 10, 12), "#e0b04a", 1.6, P);
+        // Water body: a painted teal wash under the moving surface.
+        g.save();
+        g.beginPath(); g.moveTo(-20, H + 20);
+        for (let x = -20; x <= W + 20; x += 8) g.lineTo(x, surfaceY(x));
+        g.lineTo(W + 20, H + 20); g.closePath();
+        g.fillStyle = "#1d4f4e"; g.fill(); g.clip();
+        kit.splash(W * 0.5, H * 0.72, W * 0.9, H * 0.35, "#1f6f6b", 0.7, 13);
+        kit.hatch(0, sea, W, H - sea, 13, 0.25, -0.4);
+        // Fish and sinking wreckage.
+        for (const f of fish) {
+          const fx = f.x * W - W * 0.1, fy = f.y * H + Math.sin(t * 2 + f.y * 9) * 6, dir = Math.sign(f.v);
+          kit.shape((c) => { c.ellipse(fx, fy, 12, 6, 0, 0, Math.PI * 2); }, "#e0b04a", 1.8, P);
+          kit.line([[fx - dir * 12, fy], [fx - dir * 20, fy - 6], [fx - dir * 20, fy + 6], [fx - dir * 12, fy]], 1.6, P);
+        }
+        for (const d of debris) {
+          const dx = ((d.x % 1.3) + 1.3) % 1.3 * W, dy = surfaceY(dx) + 4;
+          if (d.kind === "barrel") kit.shape((c) => c.ellipse(dx, dy, 14, 10, 0.3, 0, Math.PI * 2), "#8a6a3a", 2, P);
+          else kit.shape((c) => c.rect(dx - 26, dy - 3, 52, 7), "#8a6a3a", 2, P);
+        }
+        g.restore();
+        // Surface line in pale ink, with the crests.
+        const pts = [];
+        for (let x = -20; x <= W + 20; x += 10) pts.push([x, surfaceY(x)]);
+        kit.line(pts, 3, P);
         for (const w of waves) {
-          if (!w.hit && w.x > 0.05 && w.x < 0.35) kit.text("WAVE!", w.x * W, sea - H * 0.16, 18, { color: kit.PAPER, outlineColor: kit.INK });
+          if (w.x < -0.1 || w.x > 1.2) continue;
+          const cx = w.x * W, cy = surfaceY(cx);
+          kit.line([[cx - 16, cy + 6], [cx - 4, cy - 4], [cx + 10, cy + 2], [cx + 4, cy + 8]], 2.4, P);
+          if (!w.hit && w.x > 0.05 && w.x < 0.35) kit.text("WAVE!", cx, cy - 26, 20, { color: P, outlineColor: kit.INK });
         }
         // You.
         const px = W * 0.35;
-        const py = under ? sea + H * 0.17 + Math.sin(t * 4) * 6 : sea - 4 + Math.sin(t * 3) * 3;
+        const py = under ? sea + H * 0.17 + Math.sin(t * 4) * 6 : surfaceY(px) - 2 + Math.sin(t * 3) * 3;
         g.save(); g.translate(px, py);
+        if (tumbleSpin > 0) g.rotate(tumbleSpin * 9);
         if (under) {
           g.rotate(0.1);
-          kit.shape((c) => c.ellipse(0, 0, 30, 10, 0, 0, Math.PI * 2), "#2e3a3f", 3, kit.PAPER);
-          kit.shape((c) => c.arc(32, -2, 10, 0, Math.PI * 2), "#d9b48c", 3, kit.PAPER);
           const kick = Math.sin(t * 14) * 8;
-          g.strokeStyle = kit.PAPER; g.lineWidth = 3;
-          g.beginPath(); g.moveTo(-28, 0); g.lineTo(-44, kick); g.moveTo(-28, 2); g.lineTo(-44, -kick); g.stroke();
-          // Bubbles.
-          g.fillStyle = "rgba(241,230,204,.6)";
-          for (let i = 0; i < 4; i += 1) g.fillRect(36 + ((t * 30 + i * 9) % 20), -10 - ((t * 60 + i * 17) % 50), 4, 4);
+          kit.line([[-26, 0], [-44, kick]], 3.5, P);
+          kit.line([[-26, 3], [-44, -kick]], 3.5, P);
+          kit.shape((c) => c.ellipse(0, 0, 30, 11, 0, 0, Math.PI * 2), "#2f6f8f", 2.6, P);
+          kit.shape((c) => c.arc(32, -2, 12, 0, Math.PI * 2), P, 2.6);
+          kit.face(34, -3, 0.5, "puff", 0, 1);
+          g.fillStyle = "rgba(241,230,204,.7)";
+          for (let i = 0; i < 5; i += 1) { g.beginPath(); g.arc(38 + ((t * 30 + i * 9) % 20), -12 - ((t * 60 + i * 17) % 60), 2.5 + (i % 2), 0, Math.PI * 2); g.fill(); }
         } else {
-          kit.shape((c) => c.arc(0, -6, 12, 0, Math.PI * 2), "#d9b48c", 3, gasping > 0 ? kit.RED : kit.PAPER);
-          g.strokeStyle = kit.PAPER; g.lineWidth = 3;
-          const stroke = Math.sin(t * 6) * 10;
-          g.beginPath(); g.moveTo(-8, 4); g.lineTo(-22, stroke); g.moveTo(8, 4); g.lineTo(22, -stroke); g.stroke();
+          const stroke = Math.sin(t * 6) * 12;
+          kit.line([[-8, 4], [-24, stroke]], 3.5, P);
+          kit.line([[8, 4], [24, -stroke]], 3.5, P);
+          kit.shape((c) => c.arc(0, -8, 14, 0, Math.PI * 2), P, 2.6, gasping > 0 ? kit.RED : kit.INK);
+          kit.face(0, -9, 0.55, gasping > 0 || tumbleSpin > 0 ? "shock" : "calm", 0, 1);
         }
         g.restore();
         // Breath meter.
-        const bw = W * 0.5, bx = W * 0.25, by = H - 44;
-        kit.text("BREATH", W / 2, by - 16, 13, { color: kit.PAPER, outline: false });
-        kit.shape((c) => c.rect(bx, by, bw, 14), "rgba(241,230,204,.15)", 2, kit.PAPER);
-        g.fillStyle = breath < 0.3 ? kit.RED : kit.PAPER;
-        g.fillRect(bx + 3, by + 3, (bw - 6) * breath, 8);
+        const bw = W * 0.5, bx = W * 0.25, by = H - 46;
+        kit.text("BREATH", W / 2, by - 16, 14, { color: P, outline: false });
+        kit.shape((c) => c.rect(bx, by, bw, 14), null, 2, P);
+        if (breath > 0) kit.shape((c) => c.rect(bx + 4, by + 4, (bw - 8) * breath, 6), breath < 0.3 ? "#b8402a" : "#e0b04a", 0);
       },
       result() {
         if (finishedAt !== null) {
