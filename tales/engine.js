@@ -797,7 +797,7 @@
     return "★".repeat(n) + `<span class="off">${"★".repeat(3 - n)}</span>`;
   }
   // The treasure unlocks when every chapter currently in the game has been finished
-  // (Act I today; it moves to the end of Chapter 12 automatically as acts are added).
+  // (the end of the last act built so far; it moves to Chapter 12 as acts are added).
   function everyChapterDone() { return chapters.length > 0 && chapters.every((c) => save.stars[c.id] !== undefined); }
   function openDoubloon() {
     show("doubloon");
@@ -825,7 +825,7 @@
     if (lastCh) $("previouslyText").textContent = lastCh.cliffhanger;
     const allDone = played >= chapters.length;
     $("doubloonBtn").hidden = !everyChapterDone();
-    $("startBtn").textContent = played === 0 ? "Set sail" : allDone ? "Replay Act I" : `Continue: Chapter ${nextIndex() + 1}`;
+    $("startBtn").textContent = played === 0 ? "Set sail" : allDone ? "Replay from the start" : `Continue: Chapter ${nextIndex() + 1}`;
     $("soundBtn").textContent = `Sound: ${save.music ? "on" : "off"}`;
     const list = $("chapterList");
     list.innerHTML = "";
@@ -849,7 +849,9 @@
     // Teaser for the acts not built yet.
     const next = document.createElement("li");
     next.className = "act";
-    next.textContent = "Act II · The Island — next time you're in";
+    const upcoming = NEXT_ACTS[chapters[chapters.length - 1].act];
+    next.textContent = upcoming ? `Act ${upcoming} — next time you're in` : "";
+    if (!upcoming) next.hidden = true;
     list.appendChild(next);
   }
 
@@ -864,7 +866,16 @@
   }
 
   // Moving forward through the story plays the film that leads into a chapter.
-  function openStory(index) { playFilm(`before-${chapters[index].id}`, () => openLog(index)); }
+  // Crossing into a new act plays the previous act's closing film first.
+  const NEXT_ACTS = { 1: "II · The Island", 2: "III · The Pearl" };
+  const ROMAN = { 1: "I", 2: "II", 3: "III" };
+  function openStory(index) {
+    const prev = chapters[index - 1], ch = chapters[index];
+    const intoChapter = () => playFilm(`before-${ch.id}`, () => openLog(index));
+    if (prev && prev.act !== ch.act) playFilm(`act-${prev.act}-end`, intoChapter);
+    else intoChapter();
+  }
+  function endsAct(index) { return index === chapters.length - 1 || chapters[index + 1].act !== chapters[index].act; }
   function finishAct() {
     const act = chapters[chapters.length - 1].act;
     playFilm(`act-${act}-end`, () => { if (everyChapterDone()) openDoubloon(); else openShare(true); });
@@ -902,7 +913,7 @@
     if (firstTreasure) track("doubloon-won");
     const isLast = index === chapters.length - 1;
     $("endEyebrow").textContent = `Chapter ${index + 1} · ${ch.title}`;
-    $("endTitle").textContent = isLast ? "Act I complete" : ["Survived. Barely.", "Not bad, sailor.", "Well sailed.", "Legendary."][stars];
+    $("endTitle").textContent = endsAct(index) ? `Act ${ROMAN[ch.act]} complete` : ["Survived. Barely.", "Not bad, sailor.", "Well sailed.", "Legendary."][stars];
     $("stars").innerHTML = starString(stars);
     $("endStat").textContent = result.stat || "";
     $("endQuip").textContent = pick(ch.quips[stars]);
@@ -921,7 +932,8 @@
     $("shareName").textContent = save.name;
     $("shareRank").textContent = rankFor(total, max);
     $("shareStars").innerHTML = actCard ? `<span class="count">${total} of ${max} ★</span>` : starString(current?.stars || 0);
-    $("shareLine").textContent = actCard ? "Survived the Wreck. Act II awaits." : (ch ? `${ch.title}: ${$("endQuip").textContent}` : "");
+    const actDone = chapters[chapters.length - 1].act;
+    $("shareLine").textContent = actCard ? (NEXT_ACTS[actDone] ? `${ROMAN[actDone] === "I" ? "Survived the Wreck" : "Survived the Island"}. Act ${NEXT_ACTS[actDone].split(" ")[0]} awaits.` : "The voyage is complete.") : (ch ? `${ch.title}: ${$("endQuip").textContent}` : "");
     // A live stamp + word of the day makes an old screenshot easy to spot.
     const now = new Date();
     const words = ["KRAKEN", "BARNACLE", "SQUALL", "DOUBLOON", "MAELSTROM", "SHANTY", "BOWSPRIT", "GALLEON", "CUTLASS", "LANTERN", "TORTUGA", "MERMAID"];
@@ -983,6 +995,7 @@
     get w() { return view.w; },
     get h() { return view.h; },
     kit, sfx: SFX, haptic,
+    tone: (freq, dur = 0.2, type = "triangle", vol = 0.05, slide = null) => tone(freq, dur, type, vol, slide),
     get boil() { return boil; },
     rand: (a, b) => a + Math.random() * (b - a),
     pick,

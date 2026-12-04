@@ -1,7 +1,7 @@
 # Tempest Tales
 
 A pirate story told in one-minute chapters, built for guests waiting on their first round.
-This is Act I (chapters 1–4). The original Thar Be Pirates game still lives at the repo root.
+Acts I and II are built (chapters 1–8); Act III is next. The original Thar Be Pirates game still lives at the repo root.
 
 ## Play
 
@@ -17,6 +17,10 @@ Desktop testing: arrow keys swipe/steer, Space taps or holds.
 | 2 | Haul Away | Tap on the beat to raise the sail | 44s |
 | 3 | The Tempest | Drag to steer; rocks show in the lightning | 45s |
 | 4 | Overboard | Hold to dive under waves, release to breathe | up to 50s |
+| 5 | The Oyster Beds | Slice oysters (not crabs); one glints with the black pearl | 45s |
+| 6 | The Parrot Knows | Repeat the parrot's pattern on four carved stones | 50s |
+| 7 | The Dark Cave | Drag the lantern to find chalk marks; don't linger on skeletons | 45s |
+| 8 | Mutiny | Tap the side the first mate's blade comes from as it flashes | 45s |
 
 Every chapter ends on a cliffhanger, saves progress on the phone, and can't be failed:
 a bad run costs stars and earns a roast, but the story moves on.
@@ -60,10 +64,14 @@ Act I story: you spill Captain Blackwater's rum (1), she hires you for your foot
 flees something with black sails and the helmsman gets bonked so you steer (3), the ship breaks up
 on a rock and only you swim for the light (4), and a hooded stranger with a lantern finds you.
 
-## Act II plan (decided)
+## Act II story
 
-The hooded stranger with the lantern is a castaway who has been stranded on the island for years.
-Chapters 5–8: The Oyster Beds, The Parrot Knows, The Dark Cave, Mutiny (see the concept doc).
+The lantern belongs to Fenwick, a castaway twenty years on the island, and his parrot, the Admiral.
+He's hungry, so you shuck the oyster beds and find a warm black pearl (5). Fenwick knows that pearl
+and goes quiet; the Admiral knows the way inland (6). The way ends at a cave Fenwick won't enter;
+he marked the path in chalk years ago (7). Blackwater's first mate, Silas Crane, washed up too and
+wants the pearl (8). After the duel, something rises from the sea: "Give back what you took."
+Act III (The Pearl): the sea-witch, the cannon duel, the Kraken, and the way home.
 
 ## Happy hour card QR and the doubloon
 

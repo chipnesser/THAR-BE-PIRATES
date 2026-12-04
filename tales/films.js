@@ -17,6 +17,11 @@
       K.shape((c) => c.ellipse(x + 10 * s, y - 32 * s, 6 * s, 20 * s, 0.9, 0, PI * 2), "#e6d6b2", 1.4);
     }
     if (type === "bandana") K.shape((c) => { c.moveTo(x - 13 * s, y - 5 * s); c.quadraticCurveTo(x, y - 24 * s, x + 13 * s, y - 5 * s); c.closePath(); }, "#b8402a", 1.4);
+    if (type === "wild") {
+      // Twenty years of hair and beard.
+      K.shape((c) => { c.moveTo(x - 15 * s, y - 2 * s); for (let i = 0; i <= 8; i += 1) { const a = PI + (i / 8) * PI; c.lineTo(x + Math.cos(a) * (15 + (i % 2) * 7) * s, y - 4 * s + Math.sin(a) * (14 + (i % 2) * 7) * s); } c.closePath(); }, "#6b6356", 1.4);
+      K.shape((c) => { c.moveTo(x - 12 * s, y + 4 * s); c.quadraticCurveTo(x - 14 * s, y + 26 * s, x, y + 32 * s); c.quadraticCurveTo(x + 14 * s, y + 26 * s, x + 12 * s, y + 4 * s); c.quadraticCurveTo(x, y + 14 * s, x - 12 * s, y + 4 * s); }, "#8a8274", 1.4);
+    }
     if (type === "hood") K.shape((c) => { c.moveTo(x - 18 * s, y + 14 * s); c.quadraticCurveTo(x - 22 * s, y - 26 * s, x, y - 26 * s); c.quadraticCurveTo(x + 22 * s, y - 26 * s, x + 18 * s, y + 14 * s); c.quadraticCurveTo(x, y + 2 * s, x - 18 * s, y + 14 * s); }, "#2b2620", 2);
   }
   // A standing figure; y is the feet line. Arm angles are from straight down (+ = toward screen right).
@@ -54,6 +59,8 @@
       G.fillStyle = "#efe6d0"; G.beginPath(); G.arc(hx - 4 * s, hy + 1 * s, 1.6 * s, 0, PI * 2); G.arc(hx + 4 * s, hy + 1 * s, 1.6 * s, 0, PI * 2); G.fill();
     }
     if (o.hat !== "hood") hat(hx, hy, s, o.hat);
+    if (o.patch) { K.line([[hx - 12 * s, hy - 9 * s], [hx + 12 * s, hy - 1 * s]], 1.6 * s); K.shape((c) => c.ellipse(hx + 4 * s, hy - 3 * s, 4.5 * s, 3.5 * s, 0.3, 0, PI * 2), K.INK, 0.6); }
+    if (o.sword) { const [sx, sy] = o.sword === "left" ? hl : hr; K.line([[sx, sy], [sx + (o.sword === "left" ? -1 : 1) * 8 * s, sy - 46 * s]], 3 * s, "#c9c3b4", true); }
     if (o.dazed) for (let i = 0; i < 3; i += 1) {
       const a = o.dazed * 3 + i * 2.1;
       K.text("✦", hx + Math.cos(a) * 18 * s, hy - 20 * s + Math.sin(a) * 5 * s, 12 * s, { outline: false });
@@ -110,6 +117,38 @@
     for (let i = -3; i <= 3; i += 1) K.line([[W / 2 + i * W * 0.1, H * 0.57], [W / 2 + i * W * 0.4, H + 4]], 1, "rgba(29,26,22,.5)");
   }
   function bang(text, x, y, size = 34) { K.text(text, x, y, size, { italic: true }); }
+  function parrot(x, y, s, flap = 0) {
+    K.shape((c) => { c.moveTo(x - 2 * s, y + 14 * s); c.lineTo(x + 2 * s, y + 30 * s); c.lineTo(x + 6 * s, y + 14 * s); c.closePath(); }, "#2f6f8f", 1.2);
+    K.shape((c) => c.ellipse(x, y + 4 * s, 9 * s, 13 * s, 0.15, 0, PI * 2), "#b8402a", 1.6);
+    G.save(); G.translate(x + 6 * s, y); G.rotate(-flap);
+    K.shape((c) => c.ellipse(3 * s, 6 * s, 5 * s, 11 * s, 0.3, 0, PI * 2), "#1f6f6b", 1.2);
+    G.restore();
+    K.shape((c) => c.arc(x - 1 * s, y - 9 * s, 7 * s, 0, PI * 2), "#b8402a", 1.6);
+    K.shape((c) => { c.moveTo(x - 8 * s, y - 10 * s); c.quadraticCurveTo(x - 15 * s, y - 7 * s, x - 11 * s, y - 2 * s); c.closePath(); }, "#e0b04a", 1.2);
+    G.fillStyle = K.INK; G.beginPath(); G.arc(x - 3 * s, y - 11 * s, 1.4 * s, 0, PI * 2); G.fill();
+  }
+  function pearl(x, y, r, glow = 1) {
+    K.splash(x, y, r * 3, r * 3, "#e0b04a", 0.4 * glow, 3);
+    K.shape((c) => c.arc(x, y, r, 0, PI * 2), "#1d1a16", 1.6, K.PAPER);
+    G.fillStyle = "rgba(241,230,204,.85)"; G.beginPath(); G.arc(x - r * 0.35, y - r * 0.35, r * 0.25, 0, PI * 2); G.fill();
+  }
+  function beach(t, sky = "#3c4448", sand = "#c9b48c") {
+    K.paper("#b8ad96");
+    K.splash(W * 0.5, H * 0.14, W * 0.9, H * 0.2, sky, 0.85, 43);
+    K.shape((c) => c.rect(-6, H * 0.44, W + 12, H * 0.12), "#3c4f51", 2);
+    sea(H * 0.46, t, 3, 16);
+    K.shape((c) => { c.moveTo(-10, H * 0.56); c.quadraticCurveTo(W * 0.5, H * 0.52, W + 10, H * 0.55); c.lineTo(W + 10, H + 10); c.lineTo(-10, H + 10); c.closePath(); }, sand, 2.2);
+  }
+  function jungle(t) {
+    K.paper("#cfc6ae");
+    K.splash(W * 0.2, H * 0.2, W * 0.45, H * 0.22, "#7aa35a", 0.6, 7);
+    K.splash(W * 0.85, H * 0.28, W * 0.4, H * 0.25, "#7aa35a", 0.55, 11);
+    for (const [vx, len] of [[0.12, 0.34], [0.4, 0.2], [0.7, 0.3], [0.93, 0.42]]) {
+      const pts = []; for (let k = 0; k <= 8; k += 1) pts.push([vx * W + Math.sin(k + t + vx * 9) * 5, k * len * H / 8]);
+      K.line(pts, 2, "#3d5a2f");
+    }
+    K.shape((c) => c.rect(-6, H * 0.7, W + 12, H * 0.4), "#8a7a5c", 2.2);
+  }
 
   // ---------- Prologue: before Chapter 1 ----------
   Tales.film("before-1", [
@@ -336,5 +375,139 @@
     } },
     { dur: 3.0, card: "The lantern belonged to someone who had been waiting a very long time." },
     { dur: 2.8, card: "End of Act I\n\nAct II: The Island" },
+  ]);
+
+  // ================= ACT II: THE ISLAND =================
+  // Before Chapter 5: the stranger is a castaway.
+  Tales.film("before-5", [
+    { dur: 4.4, draw(g, t, api) {
+      set(g, api);
+      beach(t, "#6b7275", "#cdb994");
+      K.splash(W * 0.8, H * 0.4, 40, 26, "#e0b04a", 0.7, 2);
+      person(W * 0.34, H * 0.84, 1.05, { coat: "#2f6f8f", hat: "bandana", mood: t > 1.3 ? "shock" : "puff", tilt: -0.08, look: 1 });
+      const off = t > 1.2;
+      const fen = person(W * 0.7, H * 0.84, 1.25, { coat: "#8a7a5c", hat: off ? "wild" : "hood", lantern: true, armR: -0.6, mood: t > 1.6 ? "grin" : "calm", look: -1 });
+      if (t > 1.6 && t < 3.2) bang("HA HA!", W * 0.72, H * 0.3, 28);
+      const pk = Math.min(1, Math.max(0, (t - 2.2) / 1.2));
+      const px = lerp(W + 40, fen.head[0] + 24, ease(pk)), py = lerp(H * 0.2, fen.head[1] + 24, ease(pk)) - Math.sin(pk * PI) * 40;
+      parrot(px, py, 1.4, pk < 1 ? Math.sin(t * 20) : 0);
+    } },
+    { dur: 3.0, card: "His name was Fenwick. Twenty years on this rock.\nHe was very glad to have company." },
+    { dur: 3.6, draw(g, t, api) {
+      set(g, api);
+      beach(t, "#8f969a", "#d6c39d");
+      K.shape((c) => c.ellipse(W * 0.78, H * 0.78, W * 0.22, H * 0.06, 0, 0, PI * 2), "#1f6f6b", 2.4);
+      for (let i = 0; i < 4; i += 1) K.shape((c) => c.ellipse(W * (0.68 + i * 0.06), H * (0.76 + (i % 2) * 0.03), 12, 7, 0.2, 0, PI * 2), "#9a917e", 1.6);
+      const fen = person(W * 0.3, H * 0.86, 1.25, { coat: "#8a7a5c", hat: "wild", mood: "grin", armR: lerp(0.2, -1.4, ease(t / 1.2)), look: 1 });
+      parrot(fen.head[0] - 26, fen.head[1] + 24, 1.4);
+      const kh = fen.hands[1];
+      K.line([[kh[0], kh[1]], [kh[0] + 22, kh[1] - 10]], 4, "#c9c3b4", true);
+      if (t > 1.4) bang("“Hungry?”", W * 0.36, H * 0.34, 26);
+      if (t > 2.4) bang("grrrowl", W * 0.68, H * 0.5, 20);
+    } },
+    { dur: 2.4, card: "Mostly, he was hungry." },
+  ]);
+
+  // Before Chapter 6: Fenwick knows that pearl.
+  Tales.film("before-6", [
+    { dur: 4.0, draw(g, t, api) {
+      set(g, api);
+      beach(t, "#8f969a", "#d6c39d");
+      const scared = t > 1.6;
+      const fen = person(W * 0.42, H * 0.88, 1.5, { coat: "#8a7a5c", hat: "wild", mood: scared ? "shock" : "grin", armR: 2.3, look: 1 });
+      const ph = fen.hands[1];
+      pearl(ph[0] + 12, ph[1] - 10, 14, 1.3 + Math.sin(t * 8) * 0.3);
+      parrot(fen.head[0] - 38, fen.head[1] + 34, 1.6, scared ? Math.sin(t * 25) : 0);
+      if (scared) bang("SQUAWK!", W * 0.22, H * 0.34, 24);
+    } },
+    { dur: 2.8, card: "Fenwick knew that pearl.\nHe went very quiet." },
+    { dur: 3.6, draw(g, t, api) {
+      set(g, api);
+      jungle(t);
+      K.shape((c) => { c.moveTo(W * 0.5, H * 0.7); c.quadraticCurveTo(W * 0.7, H * 0.3, W * 0.95, H * 0.2); c.lineTo(W + 10, H * 0.2); c.lineTo(W + 10, H * 0.7); c.closePath(); }, "#7a7266", 2.4);
+      K.shape((c) => c.ellipse(W * 0.82, H * 0.42, 22, 30, 0, 0, PI * 2), "#1d1a16", 2);
+      person(W * 0.28, H * 0.9, 1.3, { coat: "#8a7a5c", hat: "wild", mood: "angry", armR: -1.9, look: 1 });
+      const hop = Math.abs(Math.sin(t * 4)) * 14;
+      parrot(W * 0.52, H * 0.66 - hop, 1.6, Math.sin(t * 18));
+      if (t > 1.2) bang("“Follow the Admiral.”", W * 0.5, H * 0.16, 22);
+    } },
+    { dur: 2.6, card: "“And whatever you do,\ndon't lose that pearl.”" },
+  ]);
+
+  // Before Chapter 7: the cave.
+  Tales.film("before-7", [
+    { dur: 4.4, draw(g, t, api) {
+      set(g, api);
+      jungle(t);
+      K.shape((c) => { c.moveTo(W * 0.56, H * 0.72); c.quadraticCurveTo(W * 0.6, H * 0.2, W * 0.86, H * 0.24); c.quadraticCurveTo(W + 20, H * 0.3, W + 20, H * 0.72); c.closePath(); }, "#7a7266", 2.6);
+      K.shape((c) => { c.moveTo(W * 0.64, H * 0.72); c.quadraticCurveTo(W * 0.68, H * 0.36, W * 0.84, H * 0.36); c.quadraticCurveTo(W * 0.98, H * 0.38, W * 0.98, H * 0.72); c.closePath(); }, "#0d0c0a", 2);
+      for (let i = 0; i < 5; i += 1) K.shape((c) => { const x = W * (0.68 + i * 0.06); c.moveTo(x - 8, H * 0.38); c.lineTo(x, H * 0.45 + (i % 2) * 14); c.lineTo(x + 8, H * 0.38); c.closePath(); }, "#7a7266", 1.4);
+      const k = ease(t / 2.2);
+      person(lerp(-30, W * 0.5, k), H * 0.9, 1.05, { coat: "#2f6f8f", hat: "bandana", walk: k < 1 ? t * 9 : null, mood: t > 2.6 ? "shock" : "calm", look: 1, lantern: t > 3, armR: t > 3 ? -0.5 : 0.25 });
+      const stop = t > 1.8;
+      person(lerp(-90, W * 0.22, ease(t / 1.8)), H * 0.9, 1.2, { coat: "#8a7a5c", hat: "wild", walk: !stop ? t * 9 : null, mood: stop ? "shock" : "calm", armR: t > 2.4 && t < 3 ? -1.2 : 0.2, look: 1 });
+      parrot(W * 0.3, H * 0.34 + Math.sin(t * 5) * 6, 1.5, Math.sin(t * 20));
+      if (stop && t < 3.6) bang("“Not one step further.”", W * 0.36, H * 0.22, 20);
+    } },
+    { dur: 2.8, card: "The Admiral's way ended at a cave.\nFenwick would not go in." },
+    { dur: 2.4, card: "He had marked the path in chalk.\nYears ago." },
+  ]);
+
+  // Before Chapter 8: an ambush at the cave mouth.
+  Tales.film("before-8", [
+    { dur: 4.4, draw(g, t, api) {
+      set(g, api);
+      K.paper("#a79e8b");
+      K.splash(W * 0.5, H * 0.14, W * 0.9, H * 0.22, "#22272a", 0.9, 47);
+      K.shape((c) => c.arc(W * 0.78, H * 0.1, 15, 0, PI * 2), K.PAPER, 1.6);
+      K.shape((c) => { c.moveTo(-20, H * 0.75); c.quadraticCurveTo(-10, H * 0.25, W * 0.28, H * 0.28); c.quadraticCurveTo(W * 0.5, H * 0.32, W * 0.52, H * 0.75); c.closePath(); }, "#6b6356", 2.6);
+      K.shape((c) => { c.moveTo(W * 0.02, H * 0.75); c.quadraticCurveTo(W * 0.04, H * 0.42, W * 0.24, H * 0.42); c.quadraticCurveTo(W * 0.42, H * 0.44, W * 0.42, H * 0.75); c.closePath(); }, "#0d0c0a", 2);
+      K.shape((c) => c.rect(-6, H * 0.75, W + 12, H * 0.3), "#9a8d72", 2);
+      const k = ease(t / 1.4);
+      person(lerp(W * 0.12, W * 0.32, k), H * 0.9, 1.0, { coat: "#2f6f8f", hat: "bandana", lantern: true, armR: -0.4, mood: t > 1.6 ? "shock" : "calm", look: 1, walk: k < 1 ? t * 8 : null });
+      const step = ease((t - 1.8) / 0.8);
+      person(W * 0.64, H * 0.88, 0.95, { hat: "bandana", mood: "angry", sword: "right", armR: -2.4, look: -1 });
+      person(W * 0.92, H * 0.88, 0.95, { hat: "bandana", mood: "angry", sword: "right", armR: -2.4, look: -1 });
+      person(lerp(W * 0.82, W * 0.74, step), H * 0.93, 1.3, { coat: "#4a3d31", hat: "tricorn", patch: true, mood: t > 2.2 ? "grin" : "angry", sword: "left", armL: lerp(-0.3, 1.8, step), look: -1 });
+      if (t > 2.6) bang("“The pearl.”", W * 0.72, H * 0.4, 26);
+    } },
+    { dur: 2.8, card: "Blackwater's crew had washed up too.\nThey'd heard about the pearl." },
+    { dur: 2.6, card: "First mate Silas Crane wanted it.\nBadly." },
+  ]);
+
+  // End of Act II: a voice from the water.
+  Tales.film("act-2-end", [
+    { dur: 4.2, draw(g, t, api) {
+      set(g, api);
+      beach(t, "#22272a", "#bfae8a");
+      const boil = Math.max(0, (t - 2.2) / 1.6);
+      if (boil > 0) {
+        K.splash(W * 0.5, H * 0.5, W * 0.5 * boil, H * 0.05 * boil, "#efe6d0", 0.5 * boil, 13);
+        for (let i = 0; i < 8; i += 1) K.shape((c) => c.arc(W * (0.3 + i * 0.06) + Math.sin(t * 7 + i) * 6, H * 0.49 - ((t * 60 + i * 13) % 20), 3 + (i % 3), 0, PI * 2), null, 1.4, K.PAPER);
+      }
+      const fk = Math.min(1, t / 1.2);
+      const sx = lerp(W * 0.7, W * 0.9, fk), sy = lerp(H * 0.62, H * 0.8, fk) - Math.sin(fk * PI) * H * 0.3;
+      G.save(); G.translate(sx, sy); G.rotate(fk < 1 ? t * 14 : 2.6);
+      K.line([[0, -40], [0, 30]], 4, "#c9c3b4", true); K.line([[-10, 22], [10, 22]], 4);
+      G.restore();
+      person(W * 0.66, H * 0.92, 1.25, { coat: "#4a3d31", hat: "tricorn", patch: true, mood: "shock", tilt: Math.min(0.5, t * 0.6), armL: -2, armR: 2, look: 1 });
+      person(W * 0.32, H * 0.92, 1.1, { coat: "#2f6f8f", hat: "bandana", mood: t > 2.4 ? "shock" : "grin", sword: "right", armR: -1.7, look: t > 2.4 ? 0 : 1 });
+      if (t < 1) bang("CLANG!", W * 0.6, H * 0.36, 34);
+    } },
+    { dur: 3.0, card: "From the water, a voice:\n“Give back what you took.”" },
+    { dur: 3.4, draw(g, t, api) {
+      set(g, api);
+      beach(t, "#1a1d1f", "#a89878");
+      const rise = ease(t / 2.4);
+      const wx = W * 0.5, wy = H * 0.5 - rise * H * 0.22;
+      K.splash(wx, wy, 90, 140, "#efe6d0", 0.25, 31);
+      for (let i = 0; i < 7; i += 1) { const a = -0.9 + i * 0.3; const pts = []; for (let k = 0; k <= 6; k += 1) pts.push([wx + Math.sin(a) * k * 14 + Math.sin(t * 3 + k + i) * 6, wy - 30 + k * 18]); K.line(pts, 3, "#2b2620"); }
+      K.shape((c) => { c.moveTo(wx - 34, H * 0.5); c.quadraticCurveTo(wx - 40, wy + 20, wx, wy - 8); c.quadraticCurveTo(wx + 40, wy + 20, wx + 34, H * 0.5); c.closePath(); }, "#2b2620", 2.4);
+      K.shape((c) => c.ellipse(wx, wy - 30, 20, 24, 0, 0, PI * 2), "#3a3a36", 2.2);
+      for (const s2 of [-1, 1]) K.splash(wx + s2 * 8, wy - 32, 6, 4, "#f4f0e2", 0.95, s2 + 3);
+      for (let i = 0; i < 6; i += 1) K.line([[wx - 30 + i * 12, H * 0.5], [wx - 32 + i * 12, H * 0.5 + 18 + (i % 2) * 8]], 1.6, K.PAPER);
+      sea(H * 0.5, t, 2, 14);
+    } },
+    { dur: 2.8, card: "End of Act II\n\nAct III: The Pearl" },
   ]);
 })();

@@ -51,7 +51,8 @@ html, body {
 }
 #timer { flex: 1; height: 8px; border: 2px solid var(--ink); border-radius: 6px; background: rgba(241,230,204,.7); overflow: hidden; }
 #timerFill { height: 100%; width: 100%; background: var(--ink); transform-origin: left; }
-#hudText { font-weight: 700; font-size: 15px; min-width: 64px; text-align: right; color: var(--ink); text-shadow: 0 0 6px var(--paper); }
+#hudText { font-weight: 700; font-size: 15px; text-align: right; color: var(--ink); background: rgba(241,230,204,.88); border: 1.5px solid var(--ink); border-radius: 12px; padding: 2px 9px; }
+#hudText:empty { display: none; }
 .icon {
   pointer-events: auto;
   width: 40px; height: 40px;
