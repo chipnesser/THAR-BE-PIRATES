@@ -18,6 +18,8 @@
     // Optional line on the act-complete card, e.g. "Show your server for a Tempest sticker".
     perkText: "",
     starThresholds: [0.3, 0.6, 0.85],
+    // GoatCounter site code (the "CODE" in CODE.goatcounter.com). Blank = no counting at all.
+    goatcounter: "",
     hintSeconds: 3.2,
   };
 
@@ -28,7 +30,7 @@
   function load() {
     try {
       const data = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
-      return { name: data.name || "", stars: data.stars || {}, last: data.last || 0, music: data.music !== false };
+      return { name: data.name || "", stars: data.stars || {}, last: data.last || 0, music: data.music !== false, doubloon: data.doubloon || null };
     } catch (e) {
       return { name: "", stars: {}, last: 0, music: true };
     }
@@ -36,6 +38,31 @@
   let save = load();
   function persist() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* private mode: play on */ }
+  }
+
+  // ---------- Counting (optional, privacy-friendly: no cookies, no personal data) ----------
+  // Counts visits, scans from the happy hour card (?hh), chapters finished, and doubloons won.
+  const fromCard = /[?&]hh\b/.test(location.search);
+  const pending = [];
+  function track(name) {
+    if (!CONFIG.goatcounter) return;
+    const gc = window.goatcounter;
+    if (gc && gc.count) gc.count({ path: name, title: name, event: true });
+    else pending.push(name);
+  }
+  function startCounting() {
+    if (!CONFIG.goatcounter) return;
+    window.goatcounter = { no_onload: true };
+    const sc = document.createElement("script");
+    sc.async = true;
+    sc.src = "https://gc.zgo.at/count.js";
+    sc.dataset.goatcounter = `https://${CONFIG.goatcounter}.goatcounter.com/count`;
+    sc.onload = () => {
+      window.goatcounter.count({ path: location.pathname + (fromCard ? "?hh" : "") });
+      while (pending.length) track(pending.shift());
+    };
+    document.head.appendChild(sc);
+    if (fromCard) track("scan-happy-hour-card");
   }
 
   // ---------- Pirate names ----------
@@ -633,7 +660,7 @@
   }
 
   // ---------- Screens ----------
-  const screens = ["title", "log", "end", "pause", "share"];
+  const screens = ["title", "log", "end", "pause", "share", "doubloon"];
   function show(name) {
     for (const s of screens) $(s).hidden = s !== name;
     $("hud").hidden = !(name === "play" || name === "pause");
@@ -641,6 +668,13 @@
 
   function starString(n) {
     return "★".repeat(n) + `<span class="off">${"★".repeat(3 - n)}</span>`;
+  }
+  // The treasure unlocks when every chapter currently in the game has been finished
+  // (Act I today; it moves to the end of Chapter 12 automatically as acts are added).
+  function everyChapterDone() { return chapters.length > 0 && chapters.every((c) => save.stars[c.id] !== undefined); }
+  function openDoubloon() {
+    show("doubloon");
+    state = "doubloon";
   }
   function totalStars() { return Object.values(save.stars).reduce((a, b) => a + b, 0); }
   function rankFor(stars, max) {
@@ -663,6 +697,7 @@
     $("previously").hidden = !(played && lastCh);
     if (lastCh) $("previouslyText").textContent = lastCh.cliffhanger;
     const allDone = played >= chapters.length;
+    $("doubloonBtn").hidden = !everyChapterDone();
     $("startBtn").textContent = played === 0 ? "Set sail" : allDone ? "Replay Act I" : `Continue: Chapter ${nextIndex() + 1}`;
     $("soundBtn").textContent = `Sound: ${save.music ? "on" : "off"}`;
     const list = $("chapterList");
@@ -726,7 +761,11 @@
     const prev = save.stars[ch.id];
     save.stars[ch.id] = Math.max(prev || 0, stars);
     save.last = ch.id;
+    const firstTreasure = everyChapterDone() && !save.doubloon;
+    if (firstTreasure) save.doubloon = new Date().toISOString();
     persist();
+    track(`chapter-${ch.id}-finished`);
+    if (firstTreasure) track("doubloon-won");
     const isLast = index === chapters.length - 1;
     $("endEyebrow").textContent = `Chapter ${index + 1} · ${ch.title}`;
     $("endTitle").textContent = isLast ? "Act I complete" : ["Survived. Barely.", "Not bad, sailor.", "Well sailed.", "Legendary."][stars];
@@ -734,7 +773,7 @@
     $("endStat").textContent = result.stat || "";
     $("endQuip").textContent = pick(ch.quips[stars]);
     $("endCliff").textContent = ch.cliffhanger;
-    $("nextBtn").textContent = isLast ? "Show my captain's card" : `Next: Chapter ${index + 2}`;
+    $("nextBtn").textContent = isLast ? (everyChapterDone() ? "Claim your treasure" : "Show my captain's card") : `Next: Chapter ${index + 2}`;
     current.stars = stars;
     show("end");
     if (stars) setTimeout(SFX.star, 150);
@@ -759,6 +798,7 @@
     state = "share";
   }
 
+  let shareFrom = null;
   function pause() {
     if (state !== "play") return;
     state = "pause";
@@ -785,18 +825,23 @@
     $("pauseSound").addEventListener("click", () => { save.music = !save.music; persist(); $("pauseSound").textContent = `Sound: ${save.music ? "on" : "off"}`; });
     $("quitBtn").addEventListener("click", () => { state = "title"; renderTitle(); show("title"); });
     $("nextBtn").addEventListener("click", () => {
-      if (current.index === chapters.length - 1) openShare(true);
+      if (current.index === chapters.length - 1) { if (everyChapterDone()) openDoubloon(); else openShare(true); }
       else openLog(current.index + 1);
     });
     $("replayBtn").addEventListener("click", () => openLog(current.index));
     $("showBtn").addEventListener("click", () => openShare(false));
     $("mapBtn").addEventListener("click", () => { state = "title"; renderTitle(); show("title"); });
+    $("doubloonBtn").addEventListener("click", openDoubloon);
+    $("doubloonBack").addEventListener("click", () => { renderTitle(); show("title"); state = "title"; });
+    $("doubloonCard").addEventListener("click", () => { shareFrom = "doubloon"; openShare(true); });
     $("shareClose").addEventListener("click", () => {
+      if (shareFrom === "doubloon") { shareFrom = null; openDoubloon(); return; }
       if (current && current.game) { show("end"); state = "end"; } else { renderTitle(); show("title"); state = "title"; }
     });
 
     renderTitle();
     show("title");
+    startCounting();
     requestAnimationFrame(frame);
   }
 

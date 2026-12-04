@@ -48,6 +48,17 @@ Copy a chapter file, change the text and the one mechanic, and add a `<script>` 
 `index.html` after the others. `result()` returns `{ score: 0..1, stat }`; stars come from
 `CONFIG.starThresholds` in `engine.js` (0.3 / 0.6 / 0.85).
 
+## Happy hour card QR and the doubloon
+
+The QR code on the happy hour card opens `tales/?hh`, so scans from the card can be told apart
+from other visits. Finishing every chapter currently in the game shows a gold doubloon that says
+"Ask your server what you've won." It stays reachable from the title screen afterward. Today
+that means finishing Act I; when Acts II and III are added it moves to the end of Chapter 12.
+
+Counting is off until `CONFIG.goatcounter` in `engine.js` is set to a GoatCounter site code.
+Then it records: page visits, `scan-happy-hour-card`, `chapter-N-finished`, and `doubloon-won`.
+No cookies and no personal data; it counts visits, not people's names.
+
 ## Tuning knobs
 
 - `CONFIG.perkText` in `engine.js`: optional line on the Act-complete card (for example
