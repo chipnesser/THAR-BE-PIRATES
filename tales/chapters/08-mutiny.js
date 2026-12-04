@@ -16,7 +16,7 @@ Tales.register({
   create(api) {
     const { kit } = api;
     const P = kit.PAPER;
-    let attacks = 0, parries = 0, hits = 0, combo = 0;
+    let attacks = 0, parries = 0, hits = 0, combo = 0, nerve = 10, disarmedAt = null, slash = null, clash = null;
     let cur = null, nextAt = 3.4, stagger = 0, recoil = 0, sparks = 0, hurt = 0;
     const WINDOW = 0.26;            // how long the parry is open around the strike
     function plan(t) {
@@ -27,7 +27,9 @@ Tales.register({
       attacks += 1;
     }
     return {
+      done: false,
       update(dt, input, t) {
+        if (disarmedAt !== null) { if (t - disarmedAt > 1.8) this.done = true; return; }
         stagger = Math.max(0, stagger - dt); recoil = Math.max(0, recoil - dt);
         sparks = Math.max(0, sparks - dt); hurt = Math.max(0, hurt - dt);
         if (!cur && t >= nextAt && t < 43) plan(t);
@@ -39,8 +41,13 @@ Tales.register({
           if (dtS > -WINDOW && dtS < WINDOW * 0.6) {
             cur.resolved = true;
             if (side === cur.side) {
-              parries += 1; combo += 1; sparks = 0.3; stagger = combo >= 4 ? 0.9 : 0.35;
-              kit.pop(combo >= 4 ? "DISARM… ALMOST!" : api.pick(["CLANG!", "PARRY!", "CLASH!"]), api.w / 2 + cur.side * api.w * 0.2, api.h * 0.42, kit.INK, combo >= 4 ? 26 : 32);
+              parries += 1; combo += 1; sparks = 0.3; stagger = combo >= 4 ? 0.9 : 0.35; nerve -= 1;
+              clash = { side: cur.side, t };
+              if (nerve <= 0) {
+                disarmedAt = t; stagger = 2;
+                kit.pop("DISARMED!", api.w / 2, api.h * 0.3, kit.RED, 44);
+                api.sfx.star(); kit.jolt(16);
+              } else kit.pop(combo >= 4 ? "He's rattled!" : api.pick(["CLANG!", "PARRY!", "CLASH!"]), api.w / 2 + cur.side * api.w * 0.2, api.h * 0.42, kit.INK, combo >= 4 ? 26 : 32);
               kit.burst(api.w / 2 + cur.side * api.w * 0.18, api.h * 0.55, "#e0b04a", 8, 260, 400);
               kit.jolt(combo >= 4 ? 12 : 6);
               api.tone(1500, 0.18, "square", 0.04, 900); api.haptic(20);
@@ -55,6 +62,7 @@ Tales.register({
             kit.pop("too soon…", api.w / 2 + side * api.w * 0.2, api.h * 0.6, kit.INK, 18);
           }
         }
+        if (!cur.resolved && t >= cur.strikeAt && !cur.slashed) { cur.slashed = true; slash = { side: cur.side, t }; }
         if (!cur.resolved && t - cur.strikeAt > WINDOW * 0.6) {
           cur.resolved = true; hits += 1; combo = 0; hurt = 0.5;
           kit.pop("OUCH!", api.w / 2 + cur.side * api.w * 0.2, api.h * 0.45, kit.RED, 32);
@@ -114,6 +122,28 @@ Tales.register({
           kit.text(side < 0 ? "‹" : "›", side < 0 ? W * 0.12 : W * 0.88, H * 0.55, 60 + glint * 20, { color: kit.RED });
         }
         if (sparks > 0) kit.splash(W / 2 + side * W * 0.18, H * 0.52, 40, 40, "#e0b04a", sparks * 2, 3);
+        // The blade's slash streak, so you see where the swing went.
+        if (slash && t - slash.t < 0.22) {
+          const a = 1 - (t - slash.t) / 0.22, sd = slash.side;
+          kit.line([[W / 2 + sd * W * 0.45, H * 0.28], [W / 2 + sd * W * 0.3, H * 0.5], [W / 2 + sd * W * 0.05, H * 0.66]], 10 * a, `rgba(241,230,204,${a})`, true);
+        }
+        // A crossed-blades clash on a good parry.
+        if (clash && t - clash.t < 0.3) {
+          const a = 1 - (t - clash.t) / 0.3, x = W / 2 + clash.side * W * 0.2, y = H * 0.52;
+          kit.line([[x - 40, y - 40], [x + 40, y + 40]], 6, `rgba(201,195,180,${a})`, true);
+          kit.line([[x + 40, y - 40], [x - 40, y + 40]], 6, `rgba(201,195,180,${a})`, true);
+        }
+        // Crane's nerve: parry ten swings and he drops the sword.
+        const bw = W * 0.5;
+        kit.text("CRANE'S NERVE", W / 2, H * 0.11, 12, { outline: false, color: kit.PAPER });
+        kit.shape((c) => c.rect(W / 2 - bw / 2, H * 0.125, bw, 12), null, 2, kit.PAPER);
+        if (nerve > 0) kit.shape((c) => c.rect(W / 2 - bw / 2 + 3, H * 0.125 + 3, (bw - 6) * (nerve / 10), 6), "#b8402a", 0);
+        if (disarmedAt !== null) {
+          const k = Math.min(1, (t - disarmedAt) / 1.2);
+          g.save(); g.translate(W * (0.5 + k * 0.35), H * (0.45 - Math.sin(k * Math.PI) * 0.3 + k * 0.4)); g.rotate(t * 12);
+          kit.line([[0, -50], [0, 40]], 5, "#c9c3b4", true); kit.line([[-12, 30], [12, 30]], 5);
+          g.restore();
+        }
         // Your sword at the bottom.
         const yx = W / 2 + (sparks > 0 ? side * 60 : 0), yy = H * 0.98;
         kit.line([[yx, yy], [yx + (sparks > 0 ? side * 30 : 0), yy - 150]], 6, "#c9c3b4", true);
@@ -122,8 +152,9 @@ Tales.register({
         kit.vignette(0.3);
       },
       result() {
-        const score = attacks ? parries / attacks : 0;
-        return { score, stat: `Parried ${parries} of ${attacks} · took ${hits} hit${hits === 1 ? "" : "s"}` };
+        const base = attacks ? parries / attacks : 0;
+        const score = disarmedAt !== null ? Math.max(base, 0.7 + 0.3 * base) : base;
+        return { score, stat: disarmedAt !== null ? `Disarmed Crane in ${disarmedAt.toFixed(0)}s · took ${hits} hit${hits === 1 ? "" : "s"}` : `Parried ${parries} of ${attacks} · Crane's nerve held` };
       },
     };
   },

@@ -510,4 +510,163 @@
     } },
     { dur: 2.8, card: "End of Act II\n\nAct III: The Pearl" },
   ]);
+
+  // ================= ACT III: THE PEARL =================
+  function witch(x, y, s, t) {
+    for (let i = 0; i < 7; i += 1) { const a = -0.9 + i * 0.3; const pts = []; for (let k = 0; k <= 6; k += 1) pts.push([x + Math.sin(a) * k * 12 * s + Math.sin(t * 3 + k + i) * 5, y - 26 * s + k * 15 * s]); K.line(pts, 2.6, "#2b2620"); }
+    K.shape((c) => { c.moveTo(x - 30 * s, y + 90 * s); c.quadraticCurveTo(x - 34 * s, y + 10 * s, x, y - 4 * s); c.quadraticCurveTo(x + 34 * s, y + 10 * s, x + 30 * s, y + 90 * s); c.closePath(); }, "#2b2620", 2.2);
+    K.shape((c) => c.ellipse(x, y - 22 * s, 17 * s, 20 * s, 0, 0, PI * 2), "#9a9a92", 2);
+    for (const s2 of [-1, 1]) K.splash(x + s2 * 7 * s, y - 24 * s, 5 * s, 3.5 * s, "#f4f0e2", 0.95, s2 + 3);
+  }
+  function blackwaterShip(x, y, s, t) { ship(x, y, s, { sails: 1, t, tilt: Math.sin(t * 1.8) * 0.03 }); }
+  function dock(t, glow = 1) {
+    K.paper("#a79e8b");
+    K.splash(W * 0.5, H * 0.13, W * 0.95, H * 0.22, "#22272a", 0.9, 53);
+    K.shape((c) => c.arc(W * 0.2, H * 0.08, 14, 0, PI * 2), K.PAPER, 1.6);
+    K.shape((c) => c.rect(-6, H * 0.5, W + 12, H * 0.6), "#3c4f51", 2);
+    sea(H * 0.52, t, 5, 26);
+    // The dock and a little oyster bar with a lit lantern.
+    K.shape((c) => c.rect(W * 0.38, H * 0.48, W * 0.7, H * 0.04), "#7a5634", 2.4);
+    for (let x = W * 0.42; x < W; x += 34) K.line([[x, H * 0.52], [x, H * 0.62]], 4);
+    const bx = W * 0.7, by = H * 0.48;
+    K.shape((c) => c.rect(bx - 48, by - 70, 96, 70), "#8a7a5c", 2.4);
+    K.shape((c) => { c.moveTo(bx - 58, by - 70); c.lineTo(bx, by - 104); c.lineTo(bx + 58, by - 70); c.closePath(); }, "#2b2620", 2.4);
+    K.splash(bx - 20, by - 38, 22 * glow, 18 * glow, "#e0b04a", 0.75, 6);
+    K.shape((c) => c.rect(bx - 30, by - 48, 22, 20), null, 2);
+    K.shape((c) => c.rect(bx + 8, by - 44, 20, 44), "#2b2620", 2);
+    G.save(); G.translate(bx, by - 84); G.rotate(Math.sin(t * 1.5) * 0.05);
+    K.shape((c) => c.rect(-42, -10, 84, 20), "#e6d6b2", 1.8, K.INK, { flat: true });
+    K.text("TEMPEST", 0, 0, 13, { outline: false });
+    G.restore();
+    K.splash(bx + 44, by - 60, 16 * glow, 18 * glow, "#e0b04a", 0.8, 9);
+  }
+
+  // Before Chapter 9: the pearl's keeper.
+  Tales.film("before-9", [
+    { dur: 4.0, draw(g, t, api) {
+      set(g, api);
+      beach(t, "#1a1d1f", "#a89878");
+      witch(W * 0.5, H * 0.38 + Math.sin(t * 1.3) * 4, 1.4, t);
+      person(W * 0.22, H * 0.9, 1.0, { coat: "#2f6f8f", hat: "bandana", mood: "shock", armR: -1.6, look: 1 });
+      pearl(W * 0.36, H * 0.6, 9, 1.2);
+      person(W * 0.86, H * 0.9, 1.1, { coat: "#8a7a5c", hat: "wild", mood: "shock", tilt: 0.1, look: -1 });
+      if (t > 1.6) bang("“A bargain, then.”", W * 0.5, H * 0.14, 24);
+    } },
+    { dur: 2.8, card: "She was the pearl's keeper.\nAnd she loved a riddle." },
+  ]);
+
+  // Before Chapter 10: rescue, and the black sails.
+  Tales.film("before-10", [
+    { dur: 4.2, draw(g, t, api) {
+      set(g, api);
+      K.paper("#d6cbb2");
+      K.splash(W * 0.5, H * 0.12, W * 0.9, H * 0.16, "#9ba3a5", 0.7, 29);
+      K.shape((c) => c.rect(-6, H * 0.5, W + 12, H * 0.6), "#4f6466", 2);
+      sea(H * 0.52, t, 5, 26);
+      const k = ease(t / 2.4);
+      blackwaterShip(lerp(-W * 0.3, W * 0.42, k), H * 0.56, 0.95, t);
+      person(lerp(-W * 0.3, W * 0.42, k) + 30, H * 0.5, 0.5, { coat: "#b8402a", hat: "captain", mood: "grin", armR: -2.6 });
+      if (t > 1.2 && t < 3) bang("“Miss me?”", W * 0.5, H * 0.2, 26);
+      const fog = ease((t - 2.4) / 1.6);
+      if (fog > 0) {
+        K.splash(W * 0.88, H * 0.46, W * 0.3 * fog, H * 0.08, "#efe6d0", 0.5 * fog, 7);
+        ship(W * 0.9, H * 0.5, 0.45 * fog + 0.01, { dark: true, sails: 1, t });
+      }
+    } },
+    { dur: 3.0, card: (save) => ({ keep: "You kept the pearl.\nThe witch sent her ghost ship to take it back.", trade: "The witch kept her bargain.\nThe ghost ship's captain did not.", "return": "The witch let you go.\nThe ghost ship had other ideas." })[save.choice] || "The ghost ship had other ideas." },
+  ]);
+
+  // Before Chapter 11: something bigger.
+  Tales.film("before-11", [
+    { dur: 4.4, draw(g, t, api) {
+      set(g, api);
+      K.paper("#c2b69b");
+      K.splash(W * 0.5, H * 0.14, W * 0.9, H * 0.2, "#5d6466", 0.8, 31);
+      K.shape((c) => c.rect(-6, H * 0.5, W + 12, H * 0.6), "#3c4f51", 2);
+      const sink = Math.min(1, t / 1.6);
+      if (sink < 1) ship(W * 0.8, H * 0.52 + sink * 60, 0.5, { dark: true, sails: 1, tilt: sink * 0.6, t });
+      sea(H * 0.52, t, 5, 26);
+      blackwaterShip(W * 0.38, H * 0.56, 0.85, t);
+      const eye = ease((t - 1.6) / 1.2);
+      if (eye > 0) {
+        K.splash(W * 0.5, H * 0.82, 90 * eye, 40 * eye, "#e0b04a", 0.7, 21);
+        K.shape((c) => c.ellipse(W * 0.5, H * 0.82, 10, 34 * eye, 0, 0, PI * 2), K.INK, 1);
+      }
+      const rise = ease((t - 2.6) / 1.4);
+      if (rise > 0) for (const [x0, s] of [[0.08, 1], [0.92, -1], [0.66, -1]]) {
+        const pts = []; for (let k = 0; k <= 8; k += 1) { const u = k / 8; pts.push([W * x0 + s * u * 40 + Math.sin(u * 5 + t * 3) * 10, H * 0.6 - u * H * 0.32 * rise]); }
+        K.line(pts, 20, "#5e3f52", true); K.line(pts, 13, "#9a6a8a", true);
+      }
+      if (t > 3.2) bang("!!", W * 0.38, H * 0.3, 40);
+    } },
+    { dur: 2.8, card: "The ghost ship went down.\nSomething much bigger had been waiting under it." },
+  ]);
+
+  // Before Chapter 12: take us home.
+  Tales.film("before-12", [
+    { dur: 4.2, draw(g, t, api) {
+      set(g, api);
+      K.paper("#dcd0b5");
+      K.splash(W * 0.78, H * 0.12, 40, 36, "#e0b04a", 0.85, 5);
+      K.shape((c) => c.rect(-6, H * 0.66, W + 12, H * 0.4), "#7a5634", 2.4);
+      for (let y = H * 0.7; y < H; y += 26) K.line([[0, y], [W, y + 2]], 1.2, "rgba(29,26,22,.6)");
+      const wx = W * 0.5, wy = H * 0.5;
+      K.shape((c) => c.rect(wx - 6, wy, 12, H * 0.16), "#7a5634", 2);
+      G.save(); G.translate(wx, wy); G.rotate(t * 0.4);
+      K.shape((c) => c.arc(0, 0, 32, 0, PI * 2), null, 3);
+      for (let i = 0; i < 8; i += 1) { const a = i * PI / 4; K.line([[Math.cos(a) * 8, Math.sin(a) * 8], [Math.cos(a) * 44, Math.sin(a) * 44]], 2.4); }
+      G.restore();
+      const hand = ease(t / 1.6);
+      person(W * 0.78, H * 0.92, 1.25, { coat: "#b8402a", hat: "captain", mood: "grin", armL: lerp(-0.2, -1.5, hand), look: -1 });
+      person(W * 0.24, H * 0.93, 1.05, { coat: "#2f6f8f", hat: "bandana", mood: t > 1.8 ? "grin" : "shock", armR: t > 1.8 ? -1.4 : 0.2, look: 1 });
+      person(W * 0.06, H * 0.9, 0.85, { coat: "#8a7a5c", hat: "wild", mood: "grin" });
+      parrot(W * 0.12, H * 0.66 + Math.sin(t * 4) * 4, 1.2);
+      if (t > 1.8) {
+        G.save(); G.translate(W * 0.4, H * 0.62); G.rotate(-0.2);
+        K.shape((c) => c.rect(-26, -14, 52, 28), "#efe2c4", 1.8, K.INK, { flat: true });
+        K.line([[-18, 4], [-4, -4], [10, 2], [18, -6]], 1.4, "#b8402a");
+        G.restore();
+      }
+    } },
+    { dur: 2.8, card: "Blackwater handed you the wheel.\n“Take us home, sailor.”" },
+  ]);
+
+  // The finale: three endings, one dock.
+  Tales.film("act-3-end", [
+    { dur: 4.2, draw(g, t, api) {
+      set(g, api);
+      dock(t);
+      const k = ease(t / 2.6);
+      ship(lerp(-W * 0.3, W * 0.2, k), H * 0.56, 0.75, { sails: lerp(1, 0.3, k), t });
+      if (t > 2.6) {
+        const w = ease((t - 2.6) / 1.4);
+        person(lerp(W * 0.42, W * 0.56, w), H * 0.48, 0.55, { coat: "#2f6f8f", hat: "bandana", walk: w < 1 ? t * 8 : null, mood: "grin", look: 1 });
+        person(lerp(W * 0.38, W * 0.5, w), H * 0.48, 0.55, { coat: "#8a7a5c", hat: "wild", walk: w < 1 ? t * 8 : null, mood: "grin", look: 1 });
+      }
+    } },
+    { dur: 3.8, draw(g, t, api) {
+      set(g, api);
+      const choice = api.choice || "trade";
+      dock(t, 1.3);
+      if (choice === "keep") {
+        person(W * 0.58, H * 0.48, 0.7, { coat: "#2f6f8f", hat: "bandana", mood: "grin", armR: -2.2 });
+        pearl(W * 0.58 + 26, H * 0.48 - 92, 7, 1.4);
+        // Wet footprints from the water to the door.
+        for (let i = 0; i < 6; i += 1) K.shape((c) => c.ellipse(W * (0.42 + i * 0.06), H * 0.5 - (i % 2) * 4, 4, 2.5, 0, 0, PI * 2), "#1f6f6b", 0.8);
+        if (t > 1.6) witch(W * 0.22, H * 0.5 + (1 - ease((t - 1.6) / 1.4)) * 60, 0.6, t);
+      } else if (choice === "trade") {
+        person(W * 0.56, H * 0.48, 0.7, { coat: "#8a7a5c", hat: "wild", mood: "grin", armR: -1.6, mug: true });
+        parrot(W * 0.62, H * 0.32, 0.9);
+        for (let i = 0; i < 5; i += 1) K.shape((c) => c.ellipse(W * (0.44 + i * 0.04), H * 0.47, 8, 4, 0.2, 0, PI * 2), "#9a917e", 1.2);
+        if (t > 1.2) bang("“Oysters! Every day!”", W * 0.5, H * 0.2, 22);
+      } else {
+        ship(W * 0.3, H * 0.58, 0.6, { sails: 1, wind: 1.8, t });
+        witch(W * 0.75, H * 0.66 - Math.sin(t) * 4, 0.6, t);
+        for (let i = 0; i < 4; i += 1) K.line([[W * (0.02 + i * 0.03), H * (0.3 + i * 0.04)], [W * (0.14 + i * 0.03), H * (0.29 + i * 0.04)]], 1.6, K.PAPER);
+      }
+    } },
+    { dur: 3.4, card: (save) => ({ keep: "You kept the pearl.\nSome nights, the tide still knocks at the door.", trade: "You traded the pearl for passage home.\nFenwick ate oysters every day for the rest of his life.", "return": "You gave the pearl back.\nThe sea never forgot it. Every ship you sailed had a following wind." })[save.choice] || "And so you came home." },
+    { dur: 3.2, card: "And that's how a little oyster bar on the dock got its name.\n\nThe Tempest." },
+    { dur: 2.2, card: "The End" },
+  ]);
 })();

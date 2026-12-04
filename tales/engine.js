@@ -32,7 +32,7 @@
   function load() {
     try {
       const data = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
-      return { name: data.name || "", stars: data.stars || {}, last: data.last || 0, music: data.music !== false, doubloon: data.doubloon || null };
+      return { name: data.name || "", stars: data.stars || {}, last: data.last || 0, music: data.music !== false, doubloon: data.doubloon || null, choice: data.choice || null };
     } catch (e) {
       return { name: "", stars: {}, last: 0, music: true };
     }
@@ -682,7 +682,7 @@
       g.beginPath(); g.moveTo(cx + sx * 31, cy + sy * 22); g.lineTo(cx + sx * 60, cy + sy * 22); g.moveTo(cx + sx * 22, cy + sy * 31); g.lineTo(cx + sx * 22, cy + sy * 60); g.stroke();
     }
     const size = Math.min(30, W * 0.072);
-    const lines = text.split("\n").flatMap((p) => wrapText(p, bw - 70, size));
+    const lines = String(typeof text === "function" ? text(save) : text).split("\n").flatMap((p) => wrapText(p, bw - 70, size));
     g.fillStyle = "#efe6d0"; g.textAlign = "center"; g.textBaseline = "middle";
     g.font = `italic 700 ${size}px Georgia, "Times New Roman", serif`;
     const lh = size * 1.32, y0 = H / 2 - ((lines.length - 1) * lh) / 2;
@@ -997,6 +997,9 @@
     kit, sfx: SFX, haptic,
     tone: (freq, dur = 0.2, type = "triangle", vol = 0.05, slide = null) => tone(freq, dur, type, vol, slide),
     get boil() { return boil; },
+    // The pearl decision from the Sea-Witch: "keep" | "trade" | "return". Shapes the ending.
+    get choice() { return save.choice; },
+    setChoice(c) { save.choice = c; persist(); track(`choice-${c}`); },
     rand: (a, b) => a + Math.random() * (b - a),
     pick,
     clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
