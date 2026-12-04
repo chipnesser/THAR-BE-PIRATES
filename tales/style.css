@@ -175,3 +175,12 @@ button { font-family: var(--serif); cursor: pointer; touch-action: manipulation;
 @media (prefers-reduced-motion: reduce) {
   .tapon { animation: none; }
 }
+
+/* ---------- Doubloon ---------- */
+#doubloon { background: radial-gradient(ellipse at center, #2b2418 0%, #12100d 70%); color: var(--paper); }
+.coin { width: min(72vw, 300px); aspect-ratio: 1; margin-bottom: 22px; animation: coinSpin 4.5s ease-in-out infinite; filter: drop-shadow(0 10px 22px rgba(230,183,68,.35)); }
+@keyframes coinSpin { 0%, 100% { transform: rotateY(0deg) translateY(0); } 25% { transform: rotateY(18deg) translateY(-6px); } 50% { transform: rotateY(0deg) translateY(0); } 75% { transform: rotateY(-18deg) translateY(-6px); } }
+.treasure { font-size: clamp(26px, 8vw, 34px); font-style: italic; font-weight: 700; line-height: 1.2; max-width: 14ch; margin: 0 auto 22px; color: #f4d47a; }
+.ghost.light { color: var(--paper); border-color: var(--paper); }
+#doubloon .primary { background: #e6b744; color: var(--ink); border-color: #e6b744; box-shadow: 4px 4px 0 var(--red); }
+@media (prefers-reduced-motion: reduce) { .coin { animation: none; } }
