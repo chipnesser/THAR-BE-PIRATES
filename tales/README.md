@@ -1,12 +1,12 @@
 # Tempest Tales
 
 A pirate story told in one-minute chapters, built for guests waiting on their first round.
-All three acts are built (chapters 1–12). The original Thar Be Pirates game still lives at the repo root.
+All three acts are built (chapters 1–12). Served at https://pirates.tempestoysterbar.com (the root redirects here). The original Thar Be Pirates game now lives at `classic.html`.
 
 ## Play
 
 Open `tales/index.html` (no build step, no dependencies). On GitHub Pages it is served at
-`/THAR-BE-PIRATES/tales/`. Portrait phone first; on a wide screen it sits in a phone-shaped frame.
+`pirates.tempestoysterbar.com/tales/` (old `chipnesser.github.io/THAR-BE-PIRATES/...` links redirect there). Portrait phone first; on a wide screen it sits in a phone-shaped frame.
 Desktop testing: arrow keys swipe/steer, Space taps or holds.
 
 ## Chapters

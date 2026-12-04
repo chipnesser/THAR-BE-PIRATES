@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"
+  >
+  <meta
+    name="description"
+    content="Thar Be Pirates is a mobile-first pirate arcade mini-game built as a restaurant QR-code easter egg."
+  >
+  <title>Thar Be Pirates</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="game-frame">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Restaurant QR Easter Egg</p>
+          <h1>Thar Be Pirates</h1>
+        </div>
+        <div class="hud-group">
+          <div class="hud-pill">
+            <span class="hud-label">Luck</span>
+            <strong id="livesHud">ooo</strong>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">Hull</span>
+            <strong id="hullHud">100%</strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="stage-shell">
+        <canvas id="gameCanvas" width="390" height="844" aria-label="Thar Be Pirates game screen"></canvas>
+
+        <div class="overlay hud-overlay">
+          <div class="scene-card">
+            <p id="titleCard" class="title-card"></p>
+            <p id="scenePrompt" class="scene-prompt">Tap the chest to begin.</p>
+          </div>
+          <div class="meta-card">
+            <p id="checkpointHud">Checkpoint: Alley</p>
+            <p id="statusHud">One-hand play: drag to steer, tap to act.</p>
+          </div>
+        </div>
+
+        <div id="transitionOverlay" class="transition-overlay hidden">
+          <div>
+            <p class="eyebrow">Checkpoint Reached</p>
+            <h2 id="transitionTitle">The Alley</h2>
+          </div>
+        </div>
+      </section>
+
+      <section class="footer-bar">
+        <button id="startButton" class="primary-button" type="button">Tap Chest</button>
+        <button id="restartButton" class="secondary-button hidden" type="button">Try Again</button>
+        <button id="muteButton" class="secondary-button" type="button">Sound Hooks: On</button>
+      </section>
+    </section>
+
+    <section id="rewardScreen" class="reward-screen hidden" aria-live="polite">
+      <div class="reward-card">
+        <p class="eyebrow">Tattoo Reward</p>
+        <h2 id="rewardTitle">You earned your first tattoo</h2>
+        <p id="rewardSummary" class="reward-copy"></p>
+        <canvas id="tattooCanvas" width="320" height="320" aria-label="Placeholder sailor tattoo art"></canvas>
+        <div class="reward-panel">
+          <p id="rewardOutcome" class="reward-outcome"></p>
+          <p id="rewardCode" class="reward-code"></p>
+          <p class="reward-note">Show this screen to your wait person.</p>
+        </div>
+        <div class="reward-actions">
+          <button id="downloadTattooButton" class="primary-button" type="button">Download Tattoo</button>
+          <button id="playAgainButton" class="secondary-button" type="button">Play Again</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="failScreen" class="reward-screen hidden" aria-live="polite">
+      <div class="reward-card fail-card">
+        <p class="eyebrow">Skull And Cross Bones</p>
+        <h2 id="failTitle" class="fail-title">Thar ya blew it matey</h2>
+        <p id="failSummary" class="reward-copy"></p>
+        <div class="fail-emblem" aria-hidden="true">
+          <div class="skull-mark">☠</div>
+        </div>
+        <div class="reward-panel">
+          <p id="failLine" class="reward-outcome"></p>
+          <p class="reward-note">Make another honest run and reach dawn to earn your tattoo.</p>
+        </div>
+        <div class="reward-actions">
+          <button id="failReplayButton" class="primary-button" type="button">Try Again</button>
+          <button id="failCloseButton" class="secondary-button" type="button">Back To Chest</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
