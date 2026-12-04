@@ -19,8 +19,7 @@
     perkText: "",
     starThresholds: [0.3, 0.6, 0.85],
     // Optional visit counting. Blank = no counting at all.
-    // Cloudflare Web Analytics site token (free, page views and visits; card scans show as /tales/card/).
-    cloudflareToken: "",
+    // (Cloudflare Web Analytics is a snippet at the bottom of index.html and card/index.html.)
     // GoatCounter site code (the "CODE" in CODE.goatcounter.com); also records custom events.
     goatcounter: "",
     hintSeconds: 3.2,
@@ -54,13 +53,6 @@
     else pending.push(name);
   }
   function startCounting() {
-    if (CONFIG.cloudflareToken) {
-      const cf = document.createElement("script");
-      cf.defer = true;
-      cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
-      cf.setAttribute("data-cf-beacon", JSON.stringify({ token: CONFIG.cloudflareToken }));
-      document.head.appendChild(cf);
-    }
     if (!CONFIG.goatcounter) return;
     window.goatcounter = { no_onload: true };
     const sc = document.createElement("script");

@@ -60,6 +60,11 @@ Act I story: you spill Captain Blackwater's rum (1), she hires you for your foot
 flees something with black sails and the helmsman gets bonked so you steer (3), the ship breaks up
 on a rock and only you swim for the light (4), and a hooded stranger with a lantern finds you.
 
+## Act II plan (decided)
+
+The hooded stranger with the lantern is a castaway who has been stranded on the island for years.
+Chapters 5–8: The Oyster Beds, The Parrot Knows, The Dark Cave, Mutiny (see the concept doc).
+
 ## Happy hour card QR and the doubloon
 
 The QR code on the happy hour card opens `tales/card/`: the same game (`card/index.html` is a copy
@@ -67,9 +72,9 @@ of `index.html` with `<base href="../">`; keep them in sync), counted as its own
 "Ask your server what you've won." It stays reachable from the title screen afterward. Today
 that means finishing Act I; when Acts II and III are added it moves to the end of Chapter 12.
 
-Counting is off until a token is set in `engine.js`: `CONFIG.cloudflareToken` (Cloudflare Web
-Analytics, free: page views and visits, card scans show as /tales/card/) and/or `CONFIG.goatcounter`,
-which also records: page visits, `scan-happy-hour-card`, `chapter-N-finished`, and `doubloon-won`.
+Cloudflare Web Analytics (free, Tempest's Cloudflare account, site chipnesser.github.io) counts page
+views and visits via a snippet at the bottom of `index.html` and `card/index.html`; card scans show as
+/THAR-BE-PIRATES/tales/card/. Optional GoatCounter (`CONFIG.goatcounter`) would also record: page visits, `scan-happy-hour-card`, `chapter-N-finished`, and `doubloon-won`.
 No cookies and no personal data; it counts visits, not people's names.
 
 ## Tuning knobs
