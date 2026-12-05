@@ -174,6 +174,94 @@
       }
     },
   };
+  // ---------- Film organ: a campy Hammond B3 vampire-movie cue for the silent films ----------
+  // Original theme in D minor: a mordent sting, a chromatic lament bass, a diminished trill, a swell.
+  // Each entry is one bar: [bass, chord tones, melody as [midi, beats]].
+  const ORGAN_SCORE = [
+    [38, [62, 65, 69], [[81, 0.25], [79, 0.25], [81, 3.5]]],
+    [37, [61, 64, 69], [[76, 2], [73, 2]]],
+    [36, [60, 65, 69], [[74, 2], [72, 1], [69, 1]]],
+    [35, [59, 62, 67], [[71, 4]]],
+    [34, [58, 62, 65, 67], [[70, 2], [69, 1], [67, 1]]],
+    [33, [61, 64, 67, 69], [[69, 2], [73, 2]]],
+    [33, [61, 64, 67, 70], [[82, 0.25], [81, 0.25], [82, 0.25], [81, 0.25], [79, 1], [76, 2]]],
+    [38, [62, 65, 69], [[74, 4]]],
+  ];
+  // Drawbar-style partials (ratio, level): 16', 8', 5 1/3', 4', 2 2/3', 2'.
+  const Q = 2 ** (7 / 12); // tempered fifth, like real tonewheels: no slow beating between notes
+  const DRAWBARS = [[0.5, 0.9], [1, 1], [Q, 0.55], [2, 0.5], [2 * Q, 0.25], [4, 0.2]];
+  const Organ = {
+    timer: null, bus: null, lfos: [], bar: 0, next: 0, beat: 60 / 70,
+    start() {
+      Organ.stop();
+      const a = ctx(); if (!a) return;
+      // Bus: gentle lowpass, slow "Leslie" tremolo, and a shared vibrato for every pipe.
+      const bus = a.createGain(), lp = a.createBiquadFilter(), out = a.createGain();
+      lp.type = "lowpass"; lp.frequency.value = 2800; lp.Q.value = 0.4;
+      bus.gain.value = 0.85;
+      out.gain.setValueAtTime(0.0001, a.currentTime);
+      out.gain.exponentialRampToValueAtTime(1, a.currentTime + 0.4);
+      bus.connect(lp); lp.connect(out); out.connect(a.destination);
+      const trem = a.createOscillator(), tremAmt = a.createGain();
+      trem.frequency.value = 0.8; tremAmt.gain.value = 0.07;
+      trem.connect(tremAmt); tremAmt.connect(bus.gain);
+      const vib = a.createOscillator(), vibAmt = a.createGain();
+      vib.frequency.value = 6.4; vibAmt.gain.value = 4; // cents
+      vib.connect(vibAmt);
+      trem.start(); vib.start();
+      Organ.bus = bus; Organ.out = out; Organ.vibAmt = vibAmt; Organ.lfos = [trem, vib];
+      Organ.bar = 0;
+      Organ.next = a.currentTime + 0.08;
+      Organ.timer = setInterval(Organ.tick, 50);
+      Organ.tick();
+    },
+    stop() {
+      if (Organ.timer) clearInterval(Organ.timer);
+      Organ.timer = null;
+      const a = audio, out = Organ.out;
+      if (a && out) {
+        // Quick fade, then pull the plug so held chords don't ring on past the film.
+        const t = a.currentTime;
+        try { out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value || 0.5, t); out.gain.exponentialRampToValueAtTime(0.0001, t + 0.25); } catch (e) { /* ignore */ }
+        const lfos = Organ.lfos;
+        setTimeout(() => { try { out.disconnect(); lfos.forEach((o) => o.stop()); } catch (e) { /* ignore */ } }, 320);
+      }
+      Organ.bus = null; Organ.out = null; Organ.lfos = [];
+    },
+    pipe(n, t, dur, vol, bars = DRAWBARS) {
+      const a = audio; if (!a || !Organ.bus) return;
+      const gn = a.createGain();
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      gn.gain.setValueAtTime(vol, t + Math.max(0.02, dur - 0.06));
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05);
+      gn.connect(Organ.bus);
+      const f = midi(n);
+      bars.forEach(([ratio, lvl]) => {
+        const o = a.createOscillator(), og = a.createGain();
+        o.type = "sine"; o.frequency.value = f * ratio; og.gain.value = lvl;
+        Organ.vibAmt.connect(o.detune);
+        o.connect(og); og.connect(gn);
+        o.start(t); o.stop(t + dur + 0.1);
+      });
+      // Key click.
+      hiss(0.012, vol * 0.25, t, 3000);
+    },
+    tick() {
+      const a = audio; if (!a || !save.music) return Organ.stop();
+      while (Organ.timer && Organ.next < a.currentTime + 0.25) {
+        const [bass, chord, mel] = ORGAN_SCORE[Organ.bar % ORGAN_SCORE.length];
+        const t = Organ.next, b = Organ.beat, barLen = b * 4;
+        Organ.pipe(bass, t, barLen + 0.07, 0.05, [[0.5, 1], [1, 0.8], [Q, 0.3]]);
+        chord.forEach((n) => Organ.pipe(n, t, barLen + 0.07, 0.016)); // overlap into the next bar: legato, no dip
+        let at = t;
+        mel.forEach(([n, beats]) => { Organ.pipe(n, at, beats * b * 0.95, 0.03); at += beats * b; });
+        Organ.bar += 1;
+        Organ.next += barLen;
+      }
+    },
+  };
+
   function startMusicFor(ch, t) {
     const m = ch.music || { bpm: 108, start: 0 };
     const beat = 60 / m.bpm;
@@ -645,7 +733,8 @@
     show("film");
     state = "film";
     resetClock = true;
-    Music.start(84, 0.1, 0, "piano");
+    Music.stop();
+    Organ.start();
     track(`film-${id}`);
   }
   function endFilm() {
@@ -653,7 +742,7 @@
     const done = film.done;
     film = null;
     canvas.style.filter = "";
-    Music.stop();
+    Organ.stop();
     done();
   }
   function wrapText(str, maxW, size) {
@@ -1003,7 +1092,7 @@
     if (!save.name) { save.name = rollName(); persist(); }
     resize();
     window.addEventListener("resize", resize);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { if (state === "film") Organ.stop(); pause(); } else if (state === "film" && !Organ.timer) Organ.start(); });
     document.addEventListener("touchmove", (e) => { if (!e.target.closest(".screen")) e.preventDefault(); }, { passive: false });
 
     $("rerollBtn").addEventListener("click", () => { save.name = rollName(); persist(); $("pirateName").textContent = save.name; SFX.good(); });
