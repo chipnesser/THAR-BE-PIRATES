@@ -99,6 +99,10 @@ views and visits via a snippet at the bottom of `index.html` and `card/index.htm
 /THAR-BE-PIRATES/tales/card/. Optional GoatCounter (`CONFIG.goatcounter`) would also record: page visits, `scan-happy-hour-card`, `chapter-N-finished`, and `doubloon-won`.
 No cookies and no personal data; it counts visits, not people's names.
 
+The QR code now rotates: a short script at the top of `card/index.html` (not in `index.html`) sends half
+of new guests to Happy Hour Shuck (`../shuck/`). Play counting for every game is switched on by putting a
+GoatCounter site code in `../counter.js`.
+
 ## Tuning knobs
 
 - `CONFIG.perkText` in `engine.js`: optional line on the Act-complete card (for example

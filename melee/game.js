@@ -5,10 +5,14 @@
   "use strict";
 
   // ---------- Save ----------
-  const KEY = "molluskMelee.v1";
+  // shuck/index.html runs this same code as a single quick round for guests at the bar.
+  const SHUCK = window.MELEE_MODE === "shuck";
+  const KEY = SHUCK ? "happyHourShuck.v1" : "molluskMelee.v1";
+  const count = window.tempestCount || { start() {}, event() {} };
   const fresh = () => ({ hero: null, stars: {}, best: {}, loot: [], hat: null, trail: null, music: true });
   let save = fresh();
   try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* private mode */ }
+  if (SHUCK) save.hero = "toro";
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play on */ } };
 
   // ---------- Canvas ----------
@@ -360,6 +364,7 @@
     save.stars[l.n] = Math.max(stars, save.stars[l.n] || 0);
     save.best[l.n] = Math.max(score, save.best[l.n] || 0);
     save.lastPlayed = l.n;
+    count.event(`melee-level-${l.n}-finished`);
     const loot = first && !l.secret ? LOOT.find((it) => !save.loot.includes(it.id)) : null;
     if (loot) { save.loot.push(loot.id); save[loot.type] = loot.id; }
     persist();
@@ -418,8 +423,8 @@
         g.fillStyle = "rgba(29,26,22,.6)"; g.fillRect(-20, -20, W + 40, h + 40);
         kit.text("Paused", W / 2, h * 0.32, 38);
         button(W / 2 - 100, h * 0.4, 200, 56, "Keep going", () => { paused = false; if (save.music) Music.start(play.music, 0.05); }, { size: 24, fill: "#f6d98c" });
-        button(W / 2 - 100, h * 0.4 + 70, 200, 48, "Start over", () => go(introScene(l)), { size: 19 });
-        button(W / 2 - 100, h * 0.4 + 130, 200, 48, "Map", () => go(mapScene()), { size: 19 });
+        button(W / 2 - 100, h * 0.4 + 70, 200, 48, "Start over", () => go(SHUCK ? sliceScene(l) : introScene(l)), { size: 19 });
+        button(W / 2 - 100, h * 0.4 + 130, 200, 48, SHUCK ? "Quit" : "Map", () => go(SHUCK ? shuckTitle() : mapScene()), { size: 19 });
         button(W / 2 - 100, h * 0.4 + 190, 200, 48, save.music ? "Sound: on" : "Sound: off", () => { save.music = !save.music; persist(); }, { size: 19 });
       },
       pause() { paused = true; Music.stop(); },
@@ -686,7 +691,7 @@
         if (input.down) lantern = { x: input.x, y: input.y };
         if (t >= l.time) {
           ended += dt;
-          if (ended > 0.4 && (field.items.length === 0 || ended > 3)) finish(l, field.score);
+          if (ended > 0.4 && (field.items.length === 0 || ended > 3)) (SHUCK ? shuckEnd : (s) => finish(l, s))(field.score);
         }
       },
       draw() {
@@ -976,6 +981,59 @@
     });
   }
 
+  // ---------- Happy Hour Shuck ----------
+  const SHUCK_ROUND = { n: 0, name: "Happy Hour Shuck", kind: "slice", food: ["oyster"], crab: 0.15, gap: 0.78, time: 45, pearls: 1, tip: "Swipe the oysters. Not the crabs!", sea: "#9cc3c9" };
+  const RANKS = [[1600, "Oyster legend"], [1000, "Shucks like a regular"], [500, "Respectable shucker"], [0, "Fresh off the boat"]];
+  const story = () => { count.event("shuck-to-story"); location.href = "../tales/"; };
+  function shuckStart() { count.event("shuck-start"); go(sliceScene(SHUCK_ROUND)); }
+  function shuckTitle() {
+    return {
+      music: 112,
+      update() { tapButtons(); },
+      draw() {
+        const h = H();
+        kit.paper("#e9dcc0");
+        kit.splash(W / 2, h * 0.16, 185, h * 0.11, "#9cc3c9", 0.65, 4);
+        kit.text("HAPPY HOUR", W / 2, h * 0.11, 40);
+        kit.text("SHUCK", W / 2, h * 0.19, 56, { color: RED });
+        kit.text("a Tempest game", W / 2, h * 0.255, 16, { italic: true });
+        drawHero("toro", W / 2, h * 0.38, Math.min(1.6, h / 460));
+        g.save(); g.translate(W / 2 - 90, h * 0.53); FOOD.oyster(); g.restore();
+        drawCrab(W / 2 + 90, h * 0.53, 1);
+        kit.text("yes!", W / 2 - 90, h * 0.58, 17, { color: TEAL });
+        kit.text("NO!", W / 2 + 90, h * 0.58, 17, { color: RED });
+        kit.text("45 seconds. Swipe to shuck.", W / 2, h * 0.64, 19);
+        if (save.best[0]) kit.text(`Your best: ${save.best[0]}`, W / 2, h * 0.69, 16, { italic: true });
+        button(W / 2 - 100, h * 0.73, 200, 62, "SHUCK!", shuckStart, { size: 30, fill: "#f6d98c" });
+        button(W / 2 - 100, h * 0.73 + 78, 200, 44, "The pirate story", story, { size: 17 });
+        muteButton();
+      },
+    };
+  }
+  function shuckEnd(score) {
+    const record = !!save.best[0] && score > save.best[0];
+    save.best[0] = Math.max(score, save.best[0] || 0);
+    persist();
+    count.event("shuck-finished");
+    const rank = RANKS.find(([min]) => score >= min)[1];
+    let t0 = 0;
+    go({
+      update(dt) { t0 += dt; if (t0 > 0.8) tapButtons(); },
+      draw() {
+        const h = H();
+        kit.paper("#e9dcc0");
+        kit.text("Last call!", W / 2, h * 0.12, 38, { color: RED });
+        kit.text(String(score), W / 2, h * 0.26, 76);
+        kit.text("points", W / 2, h * 0.33, 18, { italic: true });
+        kit.text(rank, W / 2, h * 0.42, 28);
+        drawHero("toro", W / 2, h * 0.54, 1.4);
+        kit.text(record ? "NEW BEST!" : `Your best: ${save.best[0]}`, W / 2, h * 0.65, 18, { color: record ? TEAL : INK });
+        button(W / 2 - 100, h * 0.72, 200, 60, "Again!", shuckStart, { size: 28, fill: "#f6d98c" });
+        button(W / 2 - 100, h * 0.72 + 76, 200, 44, "The pirate story", story, { size: 17 });
+      },
+    });
+  }
+
   // ---------- Loop ----------
   function frame(dt) {
     clock += dt;
@@ -1006,13 +1064,16 @@
     frame(dt);
     requestAnimationFrame(loop);
   }
-  go(save.hero ? mapScene() : heroScene());
+  count.start();
+  if (SHUCK && /[?&]hh\b/.test(location.search)) count.event("scan-happy-hour-card");
+  go(SHUCK ? shuckTitle() : save.hero ? mapScene() : heroScene());
   requestAnimationFrame(loop);
 
   // Test hook, only on a developer's own machine: step the game clock by hand.
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
     window.__melee = {
       LEVELS, save, input,
+      shuck: shuckStart,
       manual() { manual = true; },
       step(sec) { for (let i = 0; i < Math.round(sec * 60); i += 1) frame(1 / 60); },
       play(n) { const l = LEVELS[n - 1]; go(l.kind === "slice" ? sliceScene(l) : fortScene(l)); },

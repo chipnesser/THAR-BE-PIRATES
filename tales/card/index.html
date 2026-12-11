@@ -2,6 +2,18 @@
 <html lang="en">
 <head>
   <!-- Happy hour card entrance: same game as ../index.html, counted separately. Keep in sync. -->
+  <!-- QR rotation: new guests get Happy Hour Shuck or the story, half and half. Anyone partway through
+       the story stays with it. To send everyone to the story again, delete this script. -->
+  <script>
+    (function () {
+      var inStory = false;
+      try {
+        var s = JSON.parse(localStorage.getItem("tempestTales.v1") || "{}");
+        inStory = !!(s.last || s.doubloon || Object.keys(s.stars || {}).length);
+      } catch (e) { /* private mode */ }
+      if (!inStory && Math.random() < 0.5) location.replace("../../shuck/?hh");
+    })();
+  </script>
   <base href="../">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
@@ -114,6 +126,7 @@
     </section>
   </main>
 
+  <script src="../counter.js"></script>
   <script src="engine.js"></script>
   <script src="chapters/01-tavern.js"></script>
   <script src="chapters/02-shanty.js"></script>

@@ -20,8 +20,8 @@
     starThresholds: [0.3, 0.6, 0.85],
     // Optional visit counting. Blank = no counting at all.
     // (Cloudflare Web Analytics is a snippet at the bottom of index.html and card/index.html.)
-    // GoatCounter site code (the "CODE" in CODE.goatcounter.com); also records custom events.
-    goatcounter: "",
+    // GoatCounter also records custom events.
+    goatcounter: window.GOATCOUNTER || "",  // set in ../counter.js
     hintSeconds: 3.2,
   };
 
