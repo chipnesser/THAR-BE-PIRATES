@@ -185,3 +185,22 @@ button { font-family: var(--serif); cursor: pointer; touch-action: manipulation;
 .ghost.light { color: var(--paper); border-color: var(--paper); }
 #doubloon .primary { background: #e6b744; color: var(--ink); border-color: #e6b744; box-shadow: 4px 4px 0 var(--red); }
 @media (prefers-reduced-motion: reduce) { .coin { animation: none; } }
+
+/* ---------- Hand-drawn buttons (sketch.js draws the outlines) ---------- */
+.screen .primary, .screen .ghost, .namecard { border: 0; border-radius: 0; box-shadow: none; background-color: transparent; background-repeat: no-repeat; background-size: 100% 100%; }
+.screen .primary { color: var(--ink); min-height: 60px; font-size: 25px; }
+.screen .primary:active, .screen .ghost:active { transform: translate(1px, 2px); }
+.screen .ghost { padding: 11px 17px; font-weight: 700; }
+.screen .ghost.small { padding: 8px 12px; }
+.namecard .ghost { padding: 8px 14px; }
+
+/* ---------- Landing: moving from the first second ---------- */
+/* Start at the top: centring a tall page pushed the game's name off small phones. */
+#title { justify-content: flex-start; padding-top: calc(env(safe-area-inset-top) + 6px); }
+#title > * { flex-shrink: 0; }
+#hero { display: block; width: calc(100% + 52px); height: clamp(180px, 32vh, 270px); margin: 0 -26px 4px; touch-action: manipulation; }
+#title h1 { font-size: clamp(46px, 14vw, 66px); animation: heave 3.2s ease-in-out infinite; }
+#startBtn { animation: beckon 1.5s ease-in-out infinite; }
+@keyframes heave { 0%, 100% { transform: rotate(-1.6deg) translateY(0); } 50% { transform: rotate(1.6deg) translateY(-4px); } }
+@keyframes beckon { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.055); } }
+@media (prefers-reduced-motion: reduce) { #title h1, #startBtn { animation: none; } }
