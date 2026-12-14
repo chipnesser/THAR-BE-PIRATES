@@ -34,6 +34,7 @@
 
     <!-- Title / chapter map -->
     <section id="title" class="screen card-screen">
+      <canvas id="hero" aria-label="A pirate ship at sea"></canvas>
       <p class="eyebrow">Tempest Oyster Bar presents</p>
       <h1>Tempest<br>Tales</h1>
       <p class="sub">A pirate story in one-minute chapters</p>
@@ -41,12 +42,12 @@
         <p class="eyebrow">Previously, on Tempest Tales…</p>
         <p id="previouslyText" class="cliff"></p>
       </div>
+      <button id="startBtn" class="primary">Set sail</button>
       <div class="namecard">
         <p class="eyebrow">Your pirate name</p>
         <p id="pirateName">—</p>
         <button id="rerollBtn" class="ghost">Roll a new name</button>
       </div>
-      <button id="startBtn" class="primary">Set sail</button>
       <button id="doubloonBtn" class="ghost" hidden>Your gold doubloon</button>
       <ol id="chapterList" aria-label="Chapters"></ol>
       <button id="soundBtn" class="ghost small">Sound: off</button>
@@ -128,6 +129,8 @@
 
   <script src="../counter.js"></script>
   <script src="engine.js"></script>
+  <script src="title.js"></script>
+  <script src="sketch.js"></script>
   <script src="chapters/01-tavern.js"></script>
   <script src="chapters/02-shanty.js"></script>
   <script src="chapters/03-tempest.js"></script>

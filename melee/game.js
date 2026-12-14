@@ -982,7 +982,7 @@
   }
 
   // ---------- Happy Hour Shuck ----------
-  const SHUCK_ROUND = { n: 0, name: "Happy Hour Shuck", kind: "slice", food: ["oyster"], crab: 0.15, gap: 0.78, time: 45, pearls: 1, tip: "Swipe the oysters. Not the crabs!", sea: "#9cc3c9" };
+  const SHUCK_ROUND = { n: 0, name: "Mollusk Melee", kind: "slice", food: ["oyster"], crab: 0.15, gap: 0.78, time: 45, pearls: 1, tip: "Swipe the oysters. Not the crabs!", sea: "#9cc3c9" };
   const RANKS = [[1600, "Oyster legend"], [1000, "Shucks like a regular"], [500, "Respectable shucker"], [0, "Fresh off the boat"]];
   const story = () => { count.event("shuck-to-story"); location.href = "../tales/"; };
   function shuckStart() { count.event("shuck-start"); go(sliceScene(SHUCK_ROUND)); }
@@ -991,15 +991,21 @@
       music: 112,
       update() { tapButtons(); },
       draw() {
-        const h = H();
+        const h = H(), t = performance.now() / 1000;
+        const hop = Math.abs(Math.sin(t * 3.2)) * 14;
         kit.paper("#e9dcc0");
-        kit.splash(W / 2, h * 0.16, 185, h * 0.11, "#9cc3c9", 0.65, 4);
-        kit.text("HAPPY HOUR", W / 2, h * 0.11, 40);
-        kit.text("SHUCK", W / 2, h * 0.19, 56, { color: RED });
+        kit.splash(W / 2, h * 0.16, 185 + Math.sin(t * 2) * 8, h * 0.11, "#9cc3c9", 0.65, 4);
+        kit.text("MOLLUSK", W / 2, h * 0.11 + Math.sin(t * 2.4) * 4, 46);
+        kit.text("MELEE", W / 2, h * 0.19 + Math.sin(t * 2.4 - 0.9) * 4, 56 + Math.max(0, Math.sin(t * 4)) * 4, { color: RED });
         kit.text("a Tempest game", W / 2, h * 0.255, 16, { italic: true });
-        drawHero("toro", W / 2, h * 0.38, Math.min(1.6, h / 460));
-        g.save(); g.translate(W / 2 - 90, h * 0.53); FOOD.oyster(); g.restore();
-        drawCrab(W / 2 + 90, h * 0.53, 1);
+        drawHero("toro", W / 2 + Math.sin(t * 1.6) * 6, h * 0.38 - Math.abs(Math.sin(t * 3.2)) * 6, Math.min(1.6, h / 460));
+        g.save(); g.translate(W / 2 - 90, h * 0.53 - hop); g.rotate(Math.sin(t * 6.4) * 0.18); FOOD.oyster(); g.restore();
+        drawCrab(W / 2 + 90 + Math.sin(t * 5) * 14, h * 0.53 - Math.abs(Math.cos(t * 5)) * 5, 1);
+        // oysters drifting up the sides
+        for (let i = 0; i < 4; i += 1) {
+          const u = (t * 0.11 + i * 0.27) % 1;
+          g.save(); g.globalAlpha = 0.55; g.translate((i % 2 ? W - 26 : 26) + Math.sin(t + i) * 8, h * (1.05 - u * 1.1)); g.rotate(t * (i % 2 ? 1 : -1)); g.scale(0.55, 0.55); FOOD.oyster(); g.restore();
+        }
         kit.text("yes!", W / 2 - 90, h * 0.58, 17, { color: TEAL });
         kit.text("NO!", W / 2 + 90, h * 0.58, 17, { color: RED });
         kit.text("45 seconds. Swipe to shuck.", W / 2, h * 0.64, 19);
