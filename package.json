@@ -1,0 +1,7 @@
+{
+  "name": "thar-be-pirates",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node tests/browser.mjs" },
+  "devDependencies": { "playwright": "1.62.1" }
+}

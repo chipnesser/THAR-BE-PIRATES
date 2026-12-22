@@ -3,3 +3,11 @@ html, body { height: 100%; background: #12100d; overflow: hidden; overscroll-beh
 /* Portrait stage: fills a phone, sits centered on an iPad or laptop. */
 #stage { position: relative; height: 100vh; height: 100dvh; width: min(100vw, calc(100dvh * 0.72)); margin: 0 auto; touch-action: none; background: #f1e6cc; }
 #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+/* A separate row keeps the return target clear of every canvas control. */
+#field-guide-return[hidden] { display: none; }
+#field-guide-return { flex: none; padding: max(4px, env(safe-area-inset-top)) 12px 4px; }
+#field-guide-return a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid #b4a98c; border-radius: 8px; color: #f1e6cc; font: 16px/1.2 system-ui, sans-serif; text-decoration: none; }
+#field-guide-return a:focus-visible { outline: 3px solid #f1e6cc; outline-offset: 2px; }
+body.from-field-guide { display: flex; flex-direction: column; }
+.from-field-guide #stage { flex: 1; min-height: 0; height: auto; width: min(100vw, calc((100dvh - 52px - env(safe-area-inset-top)) * 0.72)); }
