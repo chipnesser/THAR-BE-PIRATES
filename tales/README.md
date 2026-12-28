@@ -101,7 +101,7 @@ No cookies and no personal data; it counts visits, not people's names.
 
 The QR code rotates: a short script at the top of `card/index.html` (not in `index.html`) gives new guests
 Tempest Tales, Mollusk Melee, Sky Pirates or Pelican at random, never the same one twice running. The last two
-live in their own repos (Sky-Pirates, Pelican). Happy Hour Shuck (`../shuck/`) is resting. Play counting for every game is switched on by putting a
+are copied from their own repos (Sky-Pirates, Pelican). Happy Hour Shuck (`../shuck/`) is resting. Play counting for every game is switched on by putting a
 GoatCounter site code in `../counter.js`.
 
 ## Tuning knobs
