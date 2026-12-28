@@ -11,6 +11,8 @@ Tilt the phone, drag a thumb, or use the arrow keys. On the water, hold for thro
 | The ports, the fish, what you meet on each jump, the dock jokes | `places.js`, the `STOPS` list at the top |
 | How the plane handles, and what things cost | `FEEL` and `COST` at the top of `game.js` |
 | The cockpit | `cockpit.js` |
+| Dollie: her looks and moods | `dollie.js` |
+| What Dollie says when she wants petting | `NEEDS` in `game.js` |
 | Cats, pterodactyl, Nessie, volcanoes, canyons | `cast.js` |
 | The Flying Flounder's paint and patches | `plane.js` |
 | The pen line and hatching (all the 3D games share it) | `shared/ink.js` |
