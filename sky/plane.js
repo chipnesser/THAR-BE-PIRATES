@@ -1,0 +1,23 @@
+// The Catalina: a 1930s flying boat. High wing on a pylon, two big engines, glass blisters, and floats that fold up to become the wingtips.
+(function () {
+  const T = THREE, { add, box, ball, rod, loft, sign, bake } = Kit, CREAM = 0xf6ecd6, NAVY = 0x1d3a56, RED = 0xd8432f, GREY = 0x9aa4ab, DARK = 0x23282e;
+  function build() {
+    const G = new T.Group(), hull = new T.Group(); G.add(hull);
+    loft(hull, [[-4.9, .12, .08, .42], [-4.4, .55, -.5, .72], [-3.2, .84, -.84, .92], [-1.2, .95, -.96, 1.02], [.7, .9, -.9, 1], [.75, .86, -.6, 1], [2.6, .58, -.28, .92], [4.6, .26, .22, .98], [6, .12, .62, 1.12]], (x, y, z) => y < -.18 + Math.max(0, z - .75) * .13 ? NAVY : y < .06 + Math.max(0, z - .75) * .13 ? RED : CREAM);
+    box(hull, CREAM, .95, .16, 1.3, 0, 1.42, -2.85); for (const s of [-1, 1]) { box(hull, 0x8fc4d8, .06, .4, 1.2, s * .47, 1.16, -2.85); box(hull, CREAM, .1, .42, .1, s * .47, 1.16, -2.85); } box(hull, 0x8fc4d8, .9, .4, .06, 0, 1.16, -3.5); // cockpit
+    loft(hull, [[-1.5, .24, .9, 2.1], [-.6, .34, .9, 2.1], [.9, .16, .9, 2.1]], () => CREAM); // pylon
+    const wing = [[-7.1, 1.15, .13], [-2.6, 1.9, .3], [2.6, 1.9, .3], [7.1, 1.15, .13]]; for (let i = 0; i < 3; i++) { const [a, ca, ta] = wing[i], [b, cb, tb] = wing[i + 1], pos = [], pt = (x, c, t) => [[x, 2.1, -c * .55], [x, 2.1 + t, -c * .2], [x, 2.1 + t * .3, c * .5], [x, 2.02, c * .5], [x, 2.1 - t * .35, -c * .2]], A = pt(a, ca, ta), B = pt(b, cb, tb); for (let j = 0; j < 5; j++) { const k = (j + 1) % 5; pos.push(...A[j], ...B[j], ...A[k], ...B[j], ...B[k], ...A[k]); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); add(hull, g, new T.MeshLambertMaterial({ color: i === 1 ? CREAM : RED, side: T.DoubleSide })); }
+    for (const s of [-1, 1]) { rod(hull, NAVY, [s * .75, .1, -.5], [s * 3.3, 2.05, -.35], .055); rod(hull, NAVY, [s * .75, .1, .4], [s * 3.3, 2.05, .45], .055); const n = new T.Group(); n.position.set(s * 1.75, 2.12, -1.2); hull.add(n); const c = add(n, new T.CylinderGeometry(.5, .42, 1.1, 10), CREAM); c.rotation.x = -Math.PI / 2; const r = add(n, new T.CylinderGeometry(.53, .53, .3, 10), NAVY, 0, 0, -.55); r.rotation.x = Math.PI / 2; const q = add(n, new T.CylinderGeometry(.4, .4, .08, 10), DARK, 0, 0, -.72); q.rotation.x = Math.PI / 2; ball(n, RED, .15, 0, 0, -.86); rod(n, DARK, [s * .3, -.3, .3], [s * .34, -.36, .9], .07); }
+    // tail: tall fin, high tailplane
+    const fin = new T.Shape(); fin.moveTo(3.7, .85); fin.lineTo(4.9, 2.95); fin.quadraticCurveTo(5.3, 3.35, 5.85, 3.1); fin.lineTo(6.35, .95); fin.lineTo(3.7, .85); const fg = new T.ExtrudeGeometry(fin, { depth: .14, bevelEnabled: false }); const fm = add(hull, fg, RED, .07, 0, 0); fm.rotation.y = -Math.PI / 2; box(hull, CREAM, 4.6, .1, 1.05, 0, 1.85, 5.35); box(hull, NAVY, 4.6, .11, .22, 0, 1.85, 5.95);
+    bake(hull); // bubble windows
+    const glass = new T.MeshLambertMaterial({ color: 0xbfe6f2, emissive: 0x24505e, transparent: true, opacity: .72 }); for (const s of [-1, 1]) { const b = add(G, new T.SphereGeometry(.52, 10, 7), glass, s * .62, .55, 1.9); b.scale.set(.75, .85, 1.35); }
+    const name = add(G, new T.PlaneGeometry(4.5, 1.05), sign(512, 120, (c, w, h) => { c.fillStyle = '#1d3a56'; c.font = '92px Limelight, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('TEMPEST', w / 2, h / 2 + 6, w - 20); }), 0, 2.47, .12); name.rotation.x = -Math.PI / 2 + .13;
+    // propellers
+    const props = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * 1.75, 2.12, -2.02); for (let i = 0; i < 3; i++) { const b = box(p, DARK, .13, 1.15, .05, 0, 0, 0); const a = i * 2.094; b.position.set(Math.sin(a) * .56, Math.cos(a) * .56, 0); b.rotation.z = -a; } G.add(p); const d = add(G, new T.CircleGeometry(1.16, 22), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .16, side: T.DoubleSide, depthWrite: false }), s * 1.75, 2.12, -2.05); return [p, d]; });
+    // wingtip floats
+    const floats = [-1, 1].map(s => { const f = new T.Group(); f.position.set(s * 7.05, 2.08, 0); rod(f, GREY, [0, 0, -.25], [0, -1.25, -.2], .05); rod(f, GREY, [0, 0, .25], [0, -1.25, .2], .05); loft(f, [[-1.25, .06, -1.55, -1.4], [-.8, .24, -1.8, -1.28], [.3, .24, -1.78, -1.25], [1.2, .06, -1.5, -1.32]], (x, y) => y < -1.55 ? NAVY : CREAM); G.add(bake(f)); return [f, s]; });
+    G.userData = { hull, pose(t, power, down) { for (const [p, d] of props) { p.rotation.z = t * (6 + power * 26); p.visible = power < .7; d.material.opacity = .05 + power * .14; } for (const [f, s] of floats) f.rotation.z = s * (1 - down) * 1.5; } }; return G;
+  }
+  window.Plane = { build };
+})();

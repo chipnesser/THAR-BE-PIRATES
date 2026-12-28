@@ -65,3 +65,11 @@ Top-level gameplay constants live in [script.js](./script.js):
   - backdrop helpers like `drawNightBackdrop`, `drawDawnBackdrop`, and `drawTortugaBackdrop`
 - Those helpers are intentionally isolated so future public-domain engravings, maps, tattoo flash, nautical borders, and ship art can drop in without rewriting the scene logic.
 - If you later add real asset files, a good next step is to create an `assets/` folder with subfolders like `tattoos/`, `ships/`, `backgrounds/`, and `audio/`, then swap the current vector helper calls for image draws.
+
+## Games on this site
+
+- `tales/` Tempest Tales
+- `melee/` Mollusk Melee
+- `shuck/` Happy Hour Shuck
+- `sky/` Sky Pirates, copied from the Sky-Pirates repo. Change it there, then copy it over
+- `pelican/` Pelican (Gulp!), copied from the Pelican repo. Same rule
