@@ -10,7 +10,7 @@
   let G = null, clock = 0, shake = 0, cp = new THREE.Vector3(0, 9, 14), ct = new THREE.Vector3(0, 5, -10); const say = (...a) => { if (G.live) U.call(...a); }, snd = (n, ...a) => { if (G.live) Sound[n](...a); };
   function clear() { if (!G) return; G.things.forEach(e => drop(e.g)); G.toss.forEach(e => drop(e.g)); if (G.eagle) drop(G.eagle.g); }
   function fresh(live) { clear(); G = { live, R: rng(1 + Math.floor(Math.random() * 1e6)), t: 0, d: 0, x: 0, y: 9, vx: 0, vy: 0, v: FEEL.speed, bank: 0, state: 'fly', bag: [], score: 0, things: [], toss: [], next: 40, nest: 190, nests: 0, eagle: null, hunt: 13, safe: 0, fold: 0, gulp: 0, puff: 0, flap: .6, fed: 0, best: 0, dives: 0, streak: 0, blink: 2 }; sea.mix(DAY[0]); $('warn').hidden = true; while (G.next < 330) stock(); }
-  const begin = () => { fresh(true); Input.level(); Input.tap(); Sound.song('audio/gulp.mp3?v=d316d6ed'); Sound.music(.6); hud(); }, demo = () => { fresh(false); Sound.hush(); U.quiet(); };
+  const begin = () => { fresh(true); Input.level(); Input.tap(); Sound.song('audio/gulp.mp3?v=ff369756'); Sound.music(.6); hud(); }, demo = () => { fresh(false); Sound.hush(); U.quiet(); };
   const put = (E, x, y, d) => { E.x = x; E.d = d; E.g.position.set(x, y, -d); scene.add(E.g); G.things.push(E); return E; };
   // ---- filling the bay ----
   function stock() {
