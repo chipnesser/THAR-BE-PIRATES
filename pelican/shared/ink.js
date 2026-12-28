@@ -2,10 +2,10 @@
 // The line is real geometry (a slightly swollen dark copy behind each shape), so it stays sharp at any size.
 (function () {
   const T = THREE, INK = 0x1d1a16, WEIGHT = 1.55, V = new T.Vector3();
-  const U = { tall: { value: 390 }, dots: { value: 2 }, haze: { value: new T.Color(0xf4e8d0) }, ink: { value: new T.Color(INK) }, weight: { value: WEIGHT }, hatch: { value: 1 } };
+  const U = { tall: { value: 390 }, dots: { value: 2 }, haze: { value: new T.Color(0xf4e8d0) }, ink: { value: new T.Color(INK) }, weight: { value: WEIGHT }, hatch: { value: 1 }, bend: { value: 0 } };
   const line = flat => new T.ShaderMaterial({
     uniforms: U, side: flat ? T.DoubleSide : T.BackSide, polygonOffset: flat, polygonOffsetFactor: 1.5, polygonOffsetUnits: 6,
-    vertexShader: `attribute vec3 sn;uniform float tall,weight;varying float far;
+    vertexShader: `attribute vec3 sn;uniform float tall,weight,bend;varying float far;
       void main(){float r=length(sn);vec3 n=r>0.?sn/r:vec3(0.,1.,0.);mat4 mv=modelViewMatrix;
       #ifdef USE_INSTANCING
       mv=modelViewMatrix*instanceMatrix;
@@ -14,7 +14,7 @@
       far=-p.z;float dot1=2.*max(far,.01)/(projectionMatrix[1][1]*tall);
       // a pen presses harder in some places than others
       float press=.72+.5*sin(position.x*2.3+position.y*3.1+position.z*1.7)*.5+.18;
-      float w=weight*press*clamp(26./max(far,.01),.42,1.)*dot1;w=min(w,length(m*n)*r*.13);p.xyz+=d*w;gl_Position=projectionMatrix*p;}`,
+      float w=weight*press*clamp(26./max(far,.01),.42,1.)*dot1;w=min(w,length(m*n)*r*.13);p.xyz+=d*w;p.x+=bend*p.z*p.z;gl_Position=projectionMatrix*p;}`,
     fragmentShader: 'uniform vec3 ink,haze;varying float far;void main(){gl_FragColor=vec4(mix(ink,haze,smoothstep(60.,900.,far)*.85),1.);}'
   });
   const round = line(false), thin = line(true);
@@ -41,10 +41,13 @@
     h.name = 'ink'; m.add(h); return m;
   }
   const wrap = m => { const h = new T.Mesh(m.geometry, round); h.name = 'ink'; h.frustumCulled = m.frustumCulled; m.add(h); return m; }; // for shapes that bring their own 'sn'
+  // a gentle bend in the whole picture, so a straight course looks and feels like a winding one
+  const curve = s => { s.uniforms.bend = U.bend; s.vertexShader = 'uniform float bend;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nmvPosition.x+=bend*mvPosition.z*mvPosition.z;gl_Position=projectionMatrix*mvPosition;'); };
+  T.MeshBasicMaterial.prototype.onBeforeCompile = curve;
   // hatching, added to every ordinary material. Line spacing is held steady on screen, so it reads as pen work near and far
   T.MeshLambertMaterial.prototype.extensions = { derivatives: true };
   T.MeshLambertMaterial.prototype.onBeforeCompile = s => {
-    s.uniforms.dots = U.dots; s.uniforms.hatch = U.hatch; s.vertexShader = 'varying vec3 hp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nhp=position;');
+    s.uniforms.dots = U.dots; s.uniforms.hatch = U.hatch; curve(s); s.vertexShader = 'varying vec3 hp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nhp=position;');
     s.fragmentShader = `varying vec3 hp;uniform float dots,hatch;
       float pen(float q,float gap){float w=max(fwidth(q),1e-6),lv=log2(1./(w*gap)),k=exp2(floor(lv)),u=q*k,b=fract(lv);float px=w*k,a=abs(fract(u)-.5)/px,c=abs(fract(u+.5)-.5)/px;float e=.42*dots;return max(1.-smoothstep(e-.6,e+.6,a),(1.-smoothstep(e-.6,e+.6,c))*smoothstep(.35,.95,b));}\n` + s.fragmentShader.replace(/vec3 outgoingLight = [^;]+;/, m => m + `
       #ifndef USE_MAP

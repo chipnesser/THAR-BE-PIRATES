@@ -21,7 +21,7 @@
   // a thumb anywhere on the picture works like a little joystick. A quick tap is a tap
   function pad(el) {
     el.addEventListener('pointerdown', e => { if (!hot) return; e.preventDefault(); if (tilt.on || drag) { taps++; fires.add(e.pointerId); firing = fires.size; if (drag) return; } drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: 0, y: 0, t: performance.now(), far: 0, tapped: tilt.on }; });
-    addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0; drag.far = Math.max(drag.far, Math.hypot(dx, dy)); const c = v => Math.max(-1, Math.min(1, v / 62)); drag.x = c(dx); drag.y = c(-dy); });
+    addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0; drag.far = Math.max(drag.far, Math.hypot(dx, dy)); const R = 56, c = v => { const k = Math.max(-1, Math.min(1, v / R)); return Math.sign(k) * Math.pow(Math.abs(k), 1.2); }; drag.x = c(dx); drag.y = c(-dy); if (Math.abs(dx) > R) drag.x0 = e.clientX - Math.sign(dx) * R; if (Math.abs(dy) > R) drag.y0 = e.clientY - Math.sign(dy) * R; }); // the stick's middle follows your thumb, so turning back is instant
     for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { fires.delete(e.pointerId); firing = fires.size; if (!drag || e.pointerId !== drag.id) return; if (hot && !drag.tapped && drag.far < 14 && performance.now() - drag.t < 320) taps++; drag = null; });
   }
   const curve = (v, dead, full) => { const m = Math.max(0, Math.abs(v) - dead) / (full - dead); return Math.sign(v) * Math.min(1, Math.pow(m, 1.12)); };
@@ -29,6 +29,6 @@
     tilt, asks, enable, disable, pad, handheld: apple || /Android/.test(navigator.userAgent) || matchMedia('(pointer: coarse)').matches,
     set hot(v) { hot = v; taps = 0; if (!v) { drag = null; fires.clear(); firing = 0; keys.fire = 0; } }, set flipY(v) { flipY = v; }, get touching() { return hot && (firing > 0 || !!drag || !!keys.fire); }, get held() { return hot && (firing > 0 || !!keys.fire); }, get dragging() { return !!drag && drag.far > 10; },
     level() { if (tilt.on) tilt.level = tilt.pitch; }, tap() { const t = taps > 0; taps = 0; return t; },
-    read() { const kx = (keys.right || 0) - (keys.left || 0), ky = (keys.up || 0) - (keys.down || 0); let x = kx, y = ky; if (!kx && !ky) { if (drag && drag.far > 10) { x = drag.x; y = drag.y; } else if (tilt.on) { x = curve(tilt.lean, 1.5, 24); y = -curve(wrap(tilt.pitch - tilt.level), 2, 20); if (flipY) y = -y; } } return { x, y }; }
+    read() { const kx = (keys.right || 0) - (keys.left || 0), ky = (keys.up || 0) - (keys.down || 0); let x = kx, y = ky; if (!kx && !ky) { if (drag && drag.far > 10) { x = drag.x; y = drag.y; } else if (tilt.on) { x = curve(tilt.lean, 1.5, 19); y = -curve(wrap(tilt.pitch - tilt.level), 2, 15); if (flipY) y = -y; } } return { x, y }; }
   };
 })();

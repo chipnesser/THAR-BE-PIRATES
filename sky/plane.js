@@ -18,16 +18,18 @@
     for (const [c, s, y, z, h, l] of [[SAND, 1, .5, .95, .5, .7], [OLIVE, -1, .5, 1.45, .42, .7], [PALE, -1, .5, 3.1, .4, .7], [RUST, 1, .42, 3.6, .3, .4]]) { const m = box(hull, c, .05, h, l, s * (z > 2.4 ? .56 - (z - 2.6) * .15 : z > 1 ? .84 : .93), y, z); m.rotation.y = z > 1 ? s * .13 : 0; m.rotation.z = s * .16; }
     const loop = add(hull, new T.TorusGeometry(.3, .045, 5, 14), DARK, .42, 1.62, -1.75); loop.rotation.y = .5; rod(hull, DARK, [.42, .95, -1.75], [.42, 1.34, -1.75], .05); box(hull, 0xa8794a, .85, .55, .95, -.05, 1.24, 1.75); for (const z of [1.5, 2]) box(hull, 0x3a2a20, .9, .6, .07, -.05, 1.24, z); rod(hull, 0x3a2a20, [.3, 1.02, 3.2], [0, 2.7, 4.75], .018); rod(hull, GREY, [-.3, .95, 2.9], [-.3, 1.45, 3.05], .06);
     bake(hull); // bubble windows
-    const glass = new T.MeshLambertMaterial({ color: 0xbfe6f2, emissive: 0x24505e, transparent: true, opacity: .72 }); for (const s of [-1, 1]) { const b = add(G, new T.SphereGeometry(.52, 10, 7), glass, s * .62, .55, 1.9); b.scale.set(.75, .85, 1.35); }
+    const glass = new T.MeshLambertMaterial({ color: 0xbfe6f2, emissive: 0x24505e, transparent: true, opacity: .72 }); for (const s of [-1, 1]) { const b = add(G, new T.SphereGeometry(.52, 10, 7), glass, s * .56, .6, 2.55); b.scale.set(.75, .85, 1.35); }
     const wingName = add(G, new T.PlaneGeometry(4.7, .83), letters('#9cc9ee', 1), -.1, 2.47, .1); wingName.rotation.x = -Math.PI / 2 + .13;
     // and down both sides, laid over the curve of the hull
     const wide = (z, y) => { const q = z < -3.2 ? .55 + (z + 4.4) / 1.2 * .29 : z < -1.2 ? .84 + (z + 3.2) / 2 * .11 : .95; return q * (1 - Math.max(0, y - .02) * .17) + .035; };
     for (const s of [-1, 1]) { const g = new T.PlaneGeometry(1, 1, 14, 4), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const z = -1.98 - s * P.getX(i) * 4.1, y = .33 + P.getY(i) * .72; P.setXYZ(i, s * wide(z, y), y, z); } add(G, g, letters('#2f69c4', 1)); }
+    // the cargo door, on the dock side: a dark hold behind it, a hatch that swings up
+    box(G, 0x14110d, .1, .98, 1.12, .9, .46, 1.02); for (const [y, z, h, w] of [[.97, 1.02, .07, 1.26], [-.05, 1.02, .07, 1.26], [.46, .42, 1.06, .07], [.46, 1.62, 1.06, .07]]) box(G, UMBER, .13, h, w, .92, y, z); const door = new T.Group(); door.position.set(.98, .98, 1.02); G.add(door); box(door, SAND, .07, 1, 1.14, 0, -.5, 0); for (const z of [-.42, 0, .42]) box(door, KHAKI, .09, .9, .07, .01, -.5, z); box(door, DARK, .12, .07, .3, .04, -.84, 0); bake(door);
     // propellers
     const props = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * 1.75, 2.12, -2.02); for (let i = 0; i < 3; i++) { const b = box(p, DARK, .13, 1.15, .05, 0, 0, 0); const a = i * 2.094; b.position.set(Math.sin(a) * .56, Math.cos(a) * .56, 0); b.rotation.z = -a; } G.add(p); const d = add(G, new T.CircleGeometry(1.16, 22), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .16, side: T.DoubleSide, depthWrite: false }), s * 1.75, 2.12, -2.05); return [p, d]; });
     // wingtip floats
     const floats = [-1, 1].map(s => { const f = new T.Group(); f.position.set(s * 7.05, 2.08, 0); rod(f, GREY, [0, 0, -.25], [0, -1.25, -.2], .05); rod(f, GREY, [0, 0, .25], [0, -1.25, .2], .05); loft(f, [[-1.25, .06, -1.55, -1.4], [-.8, .24, -1.8, -1.28], [.3, .24, -1.78, -1.25], [1.2, .06, -1.5, -1.32]], (x, y) => y < -1.55 ? NAVY : s > 0 ? KHAKI : RUST); G.add(bake(f)); return [f, s]; });
-    G.userData = { hull, pose(t, power, down) { for (const [p, d] of props) { p.rotation.z = t * (6 + power * 26); p.visible = power < .7; d.material.opacity = .05 + power * .14; } for (const [f, s] of floats) f.rotation.z = s * (1 - down) * 1.5; } }; return G;
+    G.userData = { hull, door, pose(t, power, down) { for (const [p, d] of props) { p.rotation.z = t * (6 + power * 26); p.visible = power < .7; d.material.opacity = .05 + power * .14; } for (const [f, s] of floats) f.rotation.z = s * (1 - down) * 1.5; } }; return G;
   }
   window.Plane = { build, letters };
 })();
