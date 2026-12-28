@@ -40,6 +40,7 @@
     if (m.isInstancedMesh) { h = new T.InstancedMesh(g, round, 0); h.count = m.count; h.instanceMatrix = m.instanceMatrix; h.frustumCulled = false; h.dispose = () => {}; } else h = new T.Mesh(g, flat ? thin : round);
     h.name = 'ink'; m.add(h); return m;
   }
+  const wrap = m => { const h = new T.Mesh(m.geometry, round); h.name = 'ink'; h.frustumCulled = m.frustumCulled; m.add(h); return m; }; // for shapes that bring their own 'sn'
   // hatching, added to every ordinary material. Line spacing is held steady on screen, so it reads as pen work near and far
   T.MeshLambertMaterial.prototype.extensions = { derivatives: true };
   T.MeshLambertMaterial.prototype.onBeforeCompile = s => {
@@ -52,5 +53,5 @@
         outgoingLight=mix(outgoingLight,outgoingLight*vec3(.36,.33,.32),ln*hatch*.62);}
       #endif`);
   };
-  window.Ink = { U, trace, outward, INK: '#1d1a16', PAPER: '#faf2df', PAPER2: '#f1e5c8', RED: '#b8402a', TEAL: '#1f6f6b', GOLD: '#f6d98c', SERIF: 'Georgia, "Iowan Old Style", "Times New Roman", serif', size(h, ratio) { U.tall.value = h; U.dots.value = ratio; } };
+  window.Ink = { U, trace, wrap, outward, INK: '#1d1a16', PAPER: '#faf2df', PAPER2: '#f1e5c8', RED: '#b8402a', TEAL: '#1f6f6b', GOLD: '#f6d98c', SERIF: 'Georgia, "Iowan Old Style", "Times New Roman", serif', size(h, ratio) { U.tall.value = h; U.dots.value = ratio; } };
 })();

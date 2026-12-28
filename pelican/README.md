@@ -9,6 +9,8 @@ Tilt the phone, drag a thumb, or use the arrow keys. Tap or press Space to dive.
 | Want to change | Look in |
 |---|---|
 | How she flies, how much the pouch holds, what fish are worth | `FEEL` and `WORTH` at the top of `game.js` |
+| Her shape, feathers and habits | `shared/pelican.js` |
+| Which fish live how deep, and what they're worth | `DEEP` and `WORTH` in `game.js` |
 | How many fish before each chick flies, their names, the four places | `NEED`, `KIDS`, `ZONES`, `WHERE` in `game.js` |
 | When the eagle comes | `hunt` in `game.js` |
 | Sea, sky and the colors of each place | `shared/sea.js` |
