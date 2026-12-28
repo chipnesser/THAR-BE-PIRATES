@@ -109,7 +109,7 @@ Tales.register({
         }
         // Tavern sign.
         g.save(); g.translate(W / 2, H * 0.085); g.rotate(Math.sin(t * 0.9) * 0.02);
-        kit.shape((c) => c.rect(-W * 0.24, -H * 0.035, W * 0.48, H * 0.07), "#e6d6b2", 3, kit.INK, { flat: true });
+        kit.shape((c) => c.rect(-W * 0.24, -H * 0.035, W * 0.48, H * 0.07), "#f1e5c8", 3, kit.INK, { flat: true });
         kit.text("THE RUSTY ANCHOR", 0, 0, Math.min(16, W * 0.038), { outline: false });
         g.restore();
         // Brawlers: sway, wind up, and laugh when you get soaked.

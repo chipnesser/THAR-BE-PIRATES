@@ -1,6 +1,6 @@
 :root {
-  --paper: #f1e6cc;
-  --paper-2: #e6d6b2;
+  --paper: #faf2df;
+  --paper-2: #f1e5c8;
   --ink: #1d1a16;
   --ink-soft: rgba(29, 26, 22, 0.62);
   --accent: #1f6f6b;
@@ -49,9 +49,9 @@ html, body {
   pointer-events: none;
   z-index: 2;
 }
-#timer { flex: 1; height: 8px; border: 2px solid var(--ink); border-radius: 6px; background: rgba(241,230,204,.7); overflow: hidden; }
+#timer { flex: 1; height: 8px; border: 2px solid var(--ink); border-radius: 6px; background: rgba(250,242,223,.7); overflow: hidden; }
 #timerFill { height: 100%; width: 100%; background: var(--ink); transform-origin: left; }
-#hudText { font-weight: 700; font-size: 15px; text-align: right; color: var(--ink); background: rgba(241,230,204,.88); border: 1.5px solid var(--ink); border-radius: 12px; padding: 2px 9px; }
+#hudText { font-weight: 700; font-size: 15px; text-align: right; color: var(--ink); background: rgba(250,242,223,.88); border: 1.5px solid var(--ink); border-radius: 12px; padding: 2px 9px; }
 #hudText:empty { display: none; }
 .icon {
   pointer-events: auto;
@@ -76,10 +76,10 @@ html, body {
 }
 .card-screen {
   background:
-    radial-gradient(ellipse at center, rgba(241,230,204,0) 55%, rgba(120,90,50,.28) 100%),
+    radial-gradient(ellipse at center, rgba(250,242,223,0) 55%, rgba(120,90,50,.28) 100%),
     var(--paper);
 }
-#pause, #end { background-color: rgba(241,230,204,.96); }
+#pause, #end { background-color: rgba(250,242,223,.96); }
 
 h1 {
   font-size: clamp(54px, 17vw, 82px);

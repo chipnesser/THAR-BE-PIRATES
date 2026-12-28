@@ -115,7 +115,7 @@ Tales.register({
         kit.splash(lx, ly, r * (0.5 + near * 0.35), r * (0.45 + near * 0.3), "#e0b04a", 0.16 + near * 0.3, 6);
         if (near > 0.45) {
           // Faint chalk dust glinting through the dark.
-          g.fillStyle = `rgba(241,230,204,${(near - 0.45) * 0.9})`;
+          g.fillStyle = `rgba(250,242,223,${(near - 0.45) * 0.9})`;
           for (let i = 0; i < 6; i += 1) { const a = t * 2 + i; g.fillRect(m.x + Math.cos(a * 1.7) * 30, m.y + Math.sin(a * 2.3) * 24, 2.5, 2.5); }
         }
         if (t < 3.6) {

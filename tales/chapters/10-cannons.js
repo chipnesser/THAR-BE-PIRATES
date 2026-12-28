@@ -91,7 +91,7 @@ Tales.register({
         kit.splash(W * 0.5, H * 0.12, W * 0.8, H * 0.16, "#9ba3a5", 0.7, 29);
         kit.splash(W * 0.2, H * 0.24, W * 0.4, H * 0.06, "#efe6d0", 0.6, 9);
         kit.shape((c) => c.rect(-6, H * 0.3, W + 12, H * 0.75), "#4f6466", 2);
-        for (let r = 0; r < 7; r += 1) { const y = H * (0.33 + r * 0.06), pts = []; for (let x = -10; x <= W + 10; x += 24) pts.push([x, y + Math.sin(x * 0.04 + t * 2 + r) * (2 + r)]); kit.line(pts, 1.2, "rgba(241,230,204,.4)"); }
+        for (let r = 0; r < 7; r += 1) { const y = H * (0.33 + r * 0.06), pts = []; for (let x = -10; x <= W + 10; x += 24) pts.push([x, y + Math.sin(x * 0.04 + t * 2 + r) * (2 + r)]); kit.line(pts, 1.2, "rgba(250,242,223,.4)"); }
         // Ghost ship with black sails (and its damage, and its sinking).
         const sx = ship.x * W;
         g.save(); g.globalAlpha = ship.appear;
@@ -118,9 +118,9 @@ Tales.register({
         if (pull && Math.hypot(pull.x, pull.y) > 12) {
           const c = cannon(), v = launchVel(pull);
           let x = c.x, y = c.y - 20, vx = v.vx, vy = v.vy;
-          g.fillStyle = reload > 0 ? "rgba(241,230,204,.35)" : "rgba(241,230,204,.9)";
+          g.fillStyle = reload > 0 ? "rgba(250,242,223,.35)" : "rgba(250,242,223,.9)";
           for (let i = 0; i < 26; i += 1) { for (let k = 0; k < 3; k += 1) { vy += G() * 0.016; x += vx * 0.016; y += vy * 0.016; } if (y > H) break; g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI * 2); g.fill(); }
-          kit.line([[anchor.x, anchor.y], [anchor.x - pull.x, anchor.y - pull.y]], 2, "rgba(241,230,204,.6)", true);
+          kit.line([[anchor.x, anchor.y], [anchor.x - pull.x, anchor.y - pull.y]], 2, "rgba(250,242,223,.6)", true);
         }
         // Your deck and cannon.
         kit.shape((c) => c.rect(-6, H * 0.86, W + 12, H * 0.2), "#7a5634", 2.6);

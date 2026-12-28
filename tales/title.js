@@ -5,7 +5,7 @@
   const cv = document.getElementById("hero");
   if (!cv) return;
   const g = cv.getContext("2d");
-  const INK = "#1d1a16", PAPER = "#f1e6cc", RED = "#b8402a", TEAL = "#1f6f6b", GOLD = "#c8962e";
+  const INK = "#1d1a16", PAPER = "#faf2df", RED = "#b8402a", TEAL = "#1f6f6b", GOLD = "#c8962e";
   const still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   let W = 0, H = 0, t = 0, last = null, boil = 0, shot = 2.6;
 

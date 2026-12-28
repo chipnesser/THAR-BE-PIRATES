@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const SKINS = [["#title .primary, #end .primary, #pause .primary", "#f6d98c"], ["#title .namecard", "#e6d6b2"], [".screen .ghost:not(.light)", "#f1e6cc"], ["#share .primary, #doubloon .primary", "#f6d98c"]];
+  const SKINS = [["#title .primary, #end .primary, #pause .primary", "#f6d98c"], ["#title .namecard", "#f1e5c8"], [".screen .ghost:not(.light)", "#faf2df"], ["#share .primary, #doubloon .primary", "#f6d98c"]];
   const hex = encodeURIComponent;
   function box(w, h, seed, inset) {
     let n = seed;

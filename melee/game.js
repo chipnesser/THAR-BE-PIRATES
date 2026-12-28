@@ -46,7 +46,7 @@
     { id: "captain", name: "Captain Blackwater", perk: "2 extra cannonballs" },
     { id: "toro", name: "Chef Toro", perk: "Wider blade" },
     { id: "fenwick", name: "Fenwick", perk: "More golden pearls" },
-    { id: "pups", name: "Ollie & Dixie", perk: "The dogs come more often" },
+    { id: "pups", name: "Dollie & Dixie", perk: "The dogs come more often" },
   ];
   const heroIs = (id) => save.hero === id;
 
@@ -130,7 +130,7 @@
   function drawDog(x, y, s, flip = 1) {
     g.save(); g.translate(x, y); g.scale(s * flip, s);
     kit.shape((c) => c.ellipse(0, 0, 22, 20, 0, 0, Math.PI * 2), "#fbf5e6", 2.4);
-    for (const d of [-1, 1]) kit.shape((c) => c.ellipse(d * 20, -6, 8, 13, d * 0.5, 0, Math.PI * 2), "#e9dcc0", 2, INK, { flat: true });
+    for (const d of [-1, 1]) kit.shape((c) => c.ellipse(d * 20, -6, 8, 13, d * 0.5, 0, Math.PI * 2), "#f5ebd3", 2, INK, { flat: true });
     g.fillStyle = INK; g.beginPath(); g.arc(-8, -4, 2.6, 0, 7); g.arc(8, -4, 2.6, 0, 7); g.fill();
     kit.shape((c) => c.ellipse(0, 5, 5, 4, 0, 0, Math.PI * 2), INK, 1);
     kit.shape((c) => c.ellipse(0, 14, 4, 5, 0, 0, Math.PI * 2), RED, 1.4);
@@ -144,7 +144,7 @@
     if (id === "toro") { kit.line([[-5, 10], [10, 38]], 2); for (const yy of [18, 28]) kit.line([[-10, yy], [-9, yy + 1]], 4); }
     if (id === "captain") kit.shape((c) => c.ellipse(0, -8, 22, 22, 0, 0, Math.PI * 2), "#2b2620", 2);
     kit.shape((c) => c.ellipse(0, -9, 17, 18, 0, 0, Math.PI * 2), PAPER, 2.4);
-    if (id === "fenwick") kit.shape((c) => { c.moveTo(-15, -3); c.quadraticCurveTo(0, 30, 15, -3); c.quadraticCurveTo(0, 8, -15, -3); }, "#e6d6b2", 1.8);
+    if (id === "fenwick") kit.shape((c) => { c.moveTo(-15, -3); c.quadraticCurveTo(0, 30, 15, -3); c.quadraticCurveTo(0, 8, -15, -3); }, "#f1e5c8", 1.8);
     kit.face(0, -10, 0.75, mood);
     if (id === "toro") kit.line([[-8, -2], [0, -5], [8, -2]], 3);
     if (hat) drawHat(hat, 0, -23);
@@ -170,7 +170,7 @@
       kit.line([[-19, -5], [-4, -11], [13, -7]], 1.2); kit.line([[-17, 4], [2, 0], [17, 2]], 1.2);
     },
     clam() {
-      kit.shape((c) => { c.moveTo(0, 18); c.quadraticCurveTo(-34, 8, -24, -10); c.quadraticCurveTo(0, -30, 24, -10); c.quadraticCurveTo(34, 8, 0, 18); }, "#e6d6b2", 2.4, INK, { flat: true });
+      kit.shape((c) => { c.moveTo(0, 18); c.quadraticCurveTo(-34, 8, -24, -10); c.quadraticCurveTo(0, -30, 24, -10); c.quadraticCurveTo(34, 8, 0, 18); }, "#f1e5c8", 2.4, INK, { flat: true });
       for (const x of [-16, -8, 0, 8, 16]) kit.line([[0, 15], [x, -14]], 1.4);
     },
     mussel() {
@@ -233,11 +233,11 @@
       update() { tapButtons(); },
       draw() {
         const h = H();
-        kit.paper("#e9dcc0");
+        kit.paper("#f5ebd3");
         kit.splash(W / 2, 80, 190, 64, "#9cc3c9", 0.6, 4);
         kit.text("MOLLUSK", W / 2, 58, 46);
         kit.text("MELEE", W / 2, 104, 52, { color: RED });
-        kit.text("a Tempest game", W / 2, 140, 16, { italic: true });
+        kit.text("A Tempest Game", W / 2, 140, 16, { italic: true });
         kit.text("Who are you?", W / 2, 178, 24);
         const ch = Math.min(180, (h - 220) / 2 - 8);
         HEROES.forEach((hero, i) => {
@@ -313,7 +313,7 @@
       update() { tapButtons(); },
       draw() {
         const h = H();
-        kit.paper("#e9dcc0");
+        kit.paper("#f5ebd3");
         kit.text("Your Treasure", W / 2, 42, 30);
         drawHero(save.hero, W / 2, 112, 1.25);
         kit.text("Tap to wear it or swing it", W / 2, 170, 14, { italic: true });
@@ -337,7 +337,7 @@
       update() { tapButtons(); },
       draw() {
         const h = H();
-        kit.paper("#e9dcc0");
+        kit.paper("#f5ebd3");
         kit.splash(W / 2, h * 0.3, 170, 110, l.sea || "#9cc3c9", 0.7, l.n);
         kit.text(l.secret ? "Secret cove" : `Level ${l.n}`, W / 2, h * 0.13, 22, { italic: true });
         kit.text(l.name, W / 2, h * 0.2, 36);
@@ -382,7 +382,7 @@
       },
       draw() {
         const h = H();
-        kit.paper("#e9dcc0");
+        kit.paper("#f5ebd3");
         kit.text(["Nice!", "Shell yeah!", "LEGENDARY!"][stars - 1], W / 2, h * 0.11, 40, { color: RED });
         for (let i = 0; i < 3; i += 1) kit.text(i < sung ? "★" : "☆", W / 2 + (i - 1) * 90, h * 0.24, i < sung ? 80 : 64, { color: i < sung ? GOLD : INK });
         kit.text(`${score} points`, W / 2, h * 0.35, 30);
@@ -696,7 +696,7 @@
       },
       draw() {
         const h = H();
-        kit.paper(l.night ? "#5d6b78" : "#e9dcc0");
+        kit.paper(l.night ? "#5d6b78" : "#f5ebd3");
         kit.splash(W / 2, h * 0.08, W * 0.75, h * 0.1, l.night ? "#1f2f42" : "#9cc3c9", 0.65, 14);
         kit.shape((c) => c.rect(-6, h * 0.2, W + 12, h * 0.13), l.night ? "#1f2f42" : "#2f6f8f", 2);
         for (let i = 0; i < 5; i += 1) { const x = (((i * 0.23 + clock * 0.02) % 1.2) - 0.1) * W; kit.line([[x, h * 0.25], [x + 12, h * 0.245], [x + 24, h * 0.25]], 1.5, PAPER); }
@@ -904,7 +904,7 @@
       draw() {
         const h = H(), wy = water();
         const dark = wave === "ghost" || wave === "kraken";
-        kit.paper(dark ? "#b9b6ad" : "#e9dcc0");
+        kit.paper(dark ? "#b9b6ad" : "#f5ebd3");
         kit.splash(W * 0.5, h * 0.12, W * 0.8, h * 0.14, dark ? "#6d7478" : "#9cc3c9", 0.7, 29);
         kit.shape((c) => c.rect(-6, wy, W + 12, h - wy + 10), dark ? "#35586b" : "#2f6f8f", 2.4);
         if (field) { field.draw(); }
@@ -993,11 +993,11 @@
       draw() {
         const h = H(), t = performance.now() / 1000;
         const hop = Math.abs(Math.sin(t * 3.2)) * 14;
-        kit.paper("#e9dcc0");
+        kit.paper("#f5ebd3");
         kit.splash(W / 2, h * 0.16, 185 + Math.sin(t * 2) * 8, h * 0.11, "#9cc3c9", 0.65, 4);
         kit.text("MOLLUSK", W / 2, h * 0.11 + Math.sin(t * 2.4) * 4, 46);
         kit.text("MELEE", W / 2, h * 0.19 + Math.sin(t * 2.4 - 0.9) * 4, 56 + Math.max(0, Math.sin(t * 4)) * 4, { color: RED });
-        kit.text("a Tempest game", W / 2, h * 0.255, 16, { italic: true });
+        kit.text("A Tempest Game", W / 2, h * 0.255, 16, { italic: true });
         drawHero("toro", W / 2 + Math.sin(t * 1.6) * 6, h * 0.38 - Math.abs(Math.sin(t * 3.2)) * 6, Math.min(1.6, h / 460));
         g.save(); g.translate(W / 2 - 90, h * 0.53 - hop); g.rotate(Math.sin(t * 6.4) * 0.18); FOOD.oyster(); g.restore();
         drawCrab(W / 2 + 90 + Math.sin(t * 5) * 14, h * 0.53 - Math.abs(Math.cos(t * 5)) * 5, 1);
@@ -1027,7 +1027,7 @@
       update(dt) { t0 += dt; if (t0 > 0.8) tapButtons(); },
       draw() {
         const h = H();
-        kit.paper("#e9dcc0");
+        kit.paper("#f5ebd3");
         kit.text("Last call!", W / 2, h * 0.12, 38, { color: RED });
         kit.text(String(score), W / 2, h * 0.26, 76);
         kit.text("points", W / 2, h * 0.33, 18, { italic: true });

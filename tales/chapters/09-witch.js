@@ -87,7 +87,7 @@ Tales.register({
         kit.splash(W * 0.5, H * 0.2, W * 0.7, H * 0.25, "#3c4f51", 0.7, 23);
         kit.shape((c) => c.arc(W * 0.82, H * 0.07, 16, 0, Math.PI * 2), P, 1.6);
         kit.shape((c) => c.rect(-6, H * 0.36, W + 12, H * 0.7), "#1f3a3a", 2, P);
-        for (let i = 0; i < 5; i += 1) { const y = H * (0.38 + i * 0.03); kit.line([[-10, y + Math.sin(t + i) * 3], [W / 2, y - 2], [W + 10, y + Math.cos(t + i) * 3]], 1.3, "rgba(241,230,204,.35)"); }
+        for (let i = 0; i < 5; i += 1) { const y = H * (0.38 + i * 0.03); kit.line([[-10, y + Math.sin(t + i) * 3], [W / 2, y - 2], [W + 10, y + Math.cos(t + i) * 3]], 1.3, "rgba(250,242,223,.35)"); }
         // The witch: seaweed hair streaming, glowing eyes, rising from the water.
         const wx = W / 2, wy = H * 0.23 + Math.sin(t * 1.3) * 4;
         kit.splash(wx, wy + 20, 110, 120, "#1f6f6b", 0.35, 17);
@@ -113,7 +113,7 @@ Tales.register({
           g.fillStyle = "#b8402a"; g.fillRect(W * 0.1, H * 0.555, W * 0.8 * left, 4);
           buttons(3, 0.6, 0.085).forEach((b, i) => {
             const isRight = phase === "feedback" && i === r.c, isWrong = phase === "feedback" && i === picked && i !== r.c;
-            kit.shape((c) => c.rect(b.x, b.y, b.w, b.h), isRight ? "#7aa35a" : isWrong ? "#b8402a" : "#e6d6b2", 2.4, kit.INK, { flat: !isRight && !isWrong });
+            kit.shape((c) => c.rect(b.x, b.y, b.w, b.h), isRight ? "#7aa35a" : isWrong ? "#b8402a" : "#f1e5c8", 2.4, kit.INK, { flat: !isRight && !isWrong });
             kit.text(r.a[i], b.x + b.w / 2, b.y + b.h / 2, 22, { outline: false });
           });
         } else {
@@ -122,7 +122,7 @@ Tales.register({
           kit.text("with my pearl?”", W / 2, H * 0.51, 19, { italic: true, outline: false });
           buttons(3, 0.56, 0.11).forEach((b, i) => {
             const on = chosen === CHOICES[i].id;
-            kit.shape((c) => c.rect(b.x, b.y, b.w, b.h), on ? "#e0b04a" : "#e6d6b2", on ? 4 : 2.4, kit.INK, { flat: !on });
+            kit.shape((c) => c.rect(b.x, b.y, b.w, b.h), on ? "#e0b04a" : "#f1e5c8", on ? 4 : 2.4, kit.INK, { flat: !on });
             kit.text(CHOICES[i].title, b.x + b.w / 2, b.y + b.h * 0.4, 24, { outline: false });
             kit.text(CHOICES[i].sub, b.x + b.w / 2, b.y + b.h * 0.72, 15, { outline: false, italic: true, weight: 400 });
           });

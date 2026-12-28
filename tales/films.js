@@ -14,7 +14,7 @@
     if (type === "tricorn") K.shape((c) => { c.moveTo(x - 19 * s, y - 7 * s); c.quadraticCurveTo(x, y - 32 * s, x + 19 * s, y - 7 * s); c.quadraticCurveTo(x, y - 14 * s, x - 19 * s, y - 7 * s); }, K.INK, 1.4);
     if (type === "captain") {
       K.shape((c) => { c.moveTo(x - 27 * s, y - 6 * s); c.quadraticCurveTo(x, y - 44 * s, x + 27 * s, y - 6 * s); c.quadraticCurveTo(x, y - 16 * s, x - 27 * s, y - 6 * s); }, K.INK, 1.6);
-      K.shape((c) => c.ellipse(x + 10 * s, y - 32 * s, 6 * s, 20 * s, 0.9, 0, PI * 2), "#e6d6b2", 1.4);
+      K.shape((c) => c.ellipse(x + 10 * s, y - 32 * s, 6 * s, 20 * s, 0.9, 0, PI * 2), "#f1e5c8", 1.4);
     }
     if (type === "bandana") K.shape((c) => { c.moveTo(x - 13 * s, y - 5 * s); c.quadraticCurveTo(x, y - 24 * s, x + 13 * s, y - 5 * s); c.closePath(); }, "#b8402a", 1.4);
     if (type === "wild") {
@@ -130,7 +130,7 @@
   function pearl(x, y, r, glow = 1) {
     K.splash(x, y, r * 3, r * 3, "#e0b04a", 0.4 * glow, 3);
     K.shape((c) => c.arc(x, y, r, 0, PI * 2), "#1d1a16", 1.6, K.PAPER);
-    G.fillStyle = "rgba(241,230,204,.85)"; G.beginPath(); G.arc(x - r * 0.35, y - r * 0.35, r * 0.25, 0, PI * 2); G.fill();
+    G.fillStyle = "rgba(250,242,223,.85)"; G.beginPath(); G.arc(x - r * 0.35, y - r * 0.35, r * 0.25, 0, PI * 2); G.fill();
   }
   function beach(t, sky = "#3c4448", sand = "#c9b48c") {
     K.paper("#b8ad96");
@@ -168,7 +168,7 @@
       K.shape((c) => c.rect(W * 0.32, H * 0.5, W * 0.12, H * 0.17), "#2b2620", 2.4);
       G.save(); G.translate(W * 0.42, H * 0.38); G.rotate(Math.sin(t * 2) * 0.08);
       K.line([[0, 0], [0, 14]], 1.5);
-      K.shape((c) => c.rect(-34, 14, 68, 20), "#e6d6b2", 2, K.INK, { flat: true });
+      K.shape((c) => c.rect(-34, 14, 68, 20), "#f1e5c8", 2, K.INK, { flat: true });
       K.text("RUSTY ANCHOR", 0, 24, 9, { outline: false });
       G.restore();
       K.shape((c) => c.rect(-6, H * 0.67, W + 12, H * 0.4), "#b9a888", 2);
@@ -535,7 +535,7 @@
     K.shape((c) => c.rect(bx - 30, by - 48, 22, 20), null, 2);
     K.shape((c) => c.rect(bx + 8, by - 44, 20, 44), "#2b2620", 2);
     G.save(); G.translate(bx, by - 84); G.rotate(Math.sin(t * 1.5) * 0.05);
-    K.shape((c) => c.rect(-42, -10, 84, 20), "#e6d6b2", 1.8, K.INK, { flat: true });
+    K.shape((c) => c.rect(-42, -10, 84, 20), "#f1e5c8", 1.8, K.INK, { flat: true });
     K.text("TEMPEST", 0, 0, 13, { outline: false });
     G.restore();
     K.splash(bx + 44, by - 60, 16 * glow, 18 * glow, "#e0b04a", 0.8, 9);

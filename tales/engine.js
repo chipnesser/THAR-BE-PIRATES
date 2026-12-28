@@ -305,7 +305,7 @@
   // Chapters describe shapes with ordinary canvas path calls. The kit records them,
   // then redraws them as wobbly double pen strokes that "boil" a few times a second,
   // shades mid-tones with hatching, and paints only a few accent colors with a dry brush.
-  const INK = "#1d1a16", PAPER = "#f1e6cc";
+  const INK = "#1d1a16", PAPER = "#faf2df";
   const LINE_SCALE = 1.45;
   const BOIL_FPS = 7;
   let shapeCounter = 0;
@@ -415,7 +415,7 @@
     const c = brush.getContext("2d");
     for (let i = 0; i < 90; i += 1) {
       const y = Math.random() * 220, len = 40 + Math.random() * 180, x = Math.random() * 220 - 40;
-      c.strokeStyle = Math.random() < 0.65 ? `rgba(241,230,204,${0.12 + Math.random() * 0.3})` : `rgba(29,26,22,${0.05 + Math.random() * 0.1})`;
+      c.strokeStyle = Math.random() < 0.65 ? `rgba(250,242,223,${0.12 + Math.random() * 0.3})` : `rgba(29,26,22,${0.05 + Math.random() * 0.1})`;
       c.lineWidth = 1 + Math.random() * 4;
       const end = (Math.random() - 0.5) * 8;
       // Draw each streak wrapped around the tile edges so the pattern repeats without seams.
@@ -480,7 +480,7 @@
 
   const PAINT = new Set(["#b8402a", "#1f6f6b", "#c8962e", "#d8a23a", "#c4452e", "#2f6f8f", "#7aa35a", "#e0b04a"]);
   const kit = {
-    INK, PAPER, PAPER2: "#e6d6b2", RED: "#b8402a", TEAL: "#1f6f6b", GOLD: "#c8962e",
+    INK, PAPER, PAPER2: "#f1e5c8", RED: "#b8402a", TEAL: "#1f6f6b", GOLD: "#c8962e",
     BLUE: "#2f6f8f", GREEN: "#7aa35a", AMBER: "#e0b04a",
     // Full-screen layers are rendered once per size and reused, so frames stay cheap.
     paper(color = PAPER) {
@@ -808,7 +808,7 @@
     g.roundRect ? g.roundRect(inset, inset, W - 2 * inset, H - 2 * inset, rr) : g.rect(inset, inset, W - 2 * inset, H - 2 * inset);
     g.fill("evenodd");
     if (t > 0.6) {
-      g.fillStyle = "rgba(239,230,208,.55)"; g.font = "italic 14px Georgia, serif"; g.textAlign = "right"; g.textBaseline = "alphabetic";
+      g.fillStyle = "rgba(248,240,222,.55)"; g.font = "italic 14px Georgia, serif"; g.textAlign = "right"; g.textBaseline = "alphabetic";
       g.fillText("tap to skip ›", W - 20, H - 20 - (window.visualViewport ? 0 : 0));
     }
   }

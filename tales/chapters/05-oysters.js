@@ -87,7 +87,7 @@ Tales.register({
       hud() { return `${shucked} shucked`; },
       draw(g, t) {
         const W = api.w, H = api.h;
-        kit.paper("#e9dcc0");
+        kit.paper("#f5ebd3");
         kit.splash(W * 0.5, H * 0.1, W * 0.7, H * 0.12, "#9cc3c9", 0.55, 14);
         kit.splash(W * 0.82, H * 0.07, 30, 28, "#e0b04a", 0.85, 3);
         // Sea and the rocky tide pool.
@@ -103,7 +103,7 @@ Tales.register({
         g.save(); g.translate(fx, fy + 26); g.scale(1.6, 1.6); g.translate(-fx, -(fy + 26));
         kit.shape((c) => { c.moveTo(fx - 22, fy + 26); c.quadraticCurveTo(fx - 20, fy - 6, fx, fy - 6); c.quadraticCurveTo(fx + 20, fy - 6, fx + 22, fy + 26); c.closePath(); }, "#8a7a5c", 2.2);
         kit.shape((c) => c.ellipse(fx, fy - 20, 14, 15, 0, 0, Math.PI * 2), P, 2);
-        kit.shape((c) => { c.moveTo(fx - 12, fy - 14); c.quadraticCurveTo(fx, fy + 12, fx + 12, fy - 14); c.quadraticCurveTo(fx, fy - 4, fx - 12, fy - 14); }, "#e6d6b2", 1.6);
+        kit.shape((c) => { c.moveTo(fx - 12, fy - 14); c.quadraticCurveTo(fx, fy + 12, fx + 12, fy - 14); c.quadraticCurveTo(fx, fy - 4, fx - 12, fy - 14); }, "#f1e5c8", 1.6);
         kit.face(fx, fy - 22, 0.6, cheer > 0 ? "grin" : "calm", ((t % 3.3) < 0.12) ? 1 : 0, 1);
         if (cheer > 0) kit.line([[fx + 18, fy - 2], [fx + 30, fy - 24]], 4);
         g.restore();
@@ -131,7 +131,7 @@ Tales.register({
             const k = Math.min(1, (t - it.cutAt) * 3);
             for (const s of [-1, 1]) {
               g.save(); g.translate(s * 10 * k, s * 6 * k); g.rotate(s * 0.4 * k);
-              kit.shape((c) => { c.moveTo(-24, 0); c.quadraticCurveTo(0, s * 16, 24, 0); c.quadraticCurveTo(0, -s * 4, -24, 0); }, s < 0 ? "#9a917e" : "#f1e6cc", 2);
+              kit.shape((c) => { c.moveTo(-24, 0); c.quadraticCurveTo(0, s * 16, 24, 0); c.quadraticCurveTo(0, -s * 4, -24, 0); }, s < 0 ? "#9a917e" : "#faf2df", 2);
               if (s > 0) kit.shape((c) => c.ellipse(0, 4, 12, 6, 0, 0, Math.PI * 2), "#d9c3a0", 1.4);
               g.restore();
             }
@@ -144,7 +144,7 @@ Tales.register({
           const px = pearl.x + (W / 2 - pearl.x) * k, py = pearl.y + (H * 0.42 - pearl.y) * k;
           kit.splash(px, py, 40 + Math.sin(t * 10) * 4, 40, "#e0b04a", 0.5 * (1 - pearl.t / 2.4), 2);
           kit.shape((c) => c.arc(px, py, 14, 0, Math.PI * 2), "#1d1a16", 2.4, kit.PAPER);
-          g.fillStyle = "rgba(241,230,204,.8)"; g.beginPath(); g.arc(px - 5, py - 5, 3.5, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "rgba(250,242,223,.8)"; g.beginPath(); g.arc(px - 5, py - 5, 3.5, 0, Math.PI * 2); g.fill();
         }
         // The knife's trail.
         if (trail.length > 1) kit.line(trail.map((p) => [p.x, p.y]), 3.5, "rgba(29,26,22,.75)", true);

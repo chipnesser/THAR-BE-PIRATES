@@ -210,7 +210,7 @@ Tales.register({
         kit.vignette(0.3);
 
         function button(r, label, on, col) {
-          kit.shape((c) => c.rect(r.x, r.y, r.w, r.h), on ? col || "#e6d6b2" : "#e6d6b2", on ? 3 : 2.2, kit.INK, { flat: !on || !col });
+          kit.shape((c) => c.rect(r.x, r.y, r.w, r.h), on ? col || "#f1e5c8" : "#f1e5c8", on ? 3 : 2.2, kit.INK, { flat: !on || !col });
           kit.text(label, r.x + r.w / 2, r.y + r.h / 2, label.length > 1 ? 22 : 28, { outline: false, color: on && col ? P : kit.INK });
         }
         function drawCup(x, y, sc) {

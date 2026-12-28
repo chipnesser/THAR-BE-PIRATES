@@ -83,7 +83,7 @@ Tales.register({
         const eo = 0.3 + eye;
         kit.splash(W * 0.5, H * 0.85, 70, 34 * Math.min(1, eo), "#e0b04a", 0.5 + eye * 0.4, 21);
         kit.shape((c) => c.ellipse(W * 0.5, H * 0.85, 9, 26 * Math.min(1, eo), 0, 0, Math.PI * 2), kit.INK, 1, P);
-        for (let r = 0; r < 4; r += 1) { const y = H * (0.66 + r * 0.08), pts = []; for (let x = -10; x <= W + 10; x += 24) pts.push([x, y + Math.sin(x * 0.04 + t * 2 + r) * 4]); kit.line(pts, 1.3, "rgba(241,230,204,.35)"); }
+        for (let r = 0; r < 4; r += 1) { const y = H * (0.66 + r * 0.08), pts = []; for (let x = -10; x <= W + 10; x += 24) pts.push([x, y + Math.sin(x * 0.04 + t * 2 + r) * 4]); kit.line(pts, 1.3, "rgba(250,242,223,.35)"); }
         // The ship, side-on.
         const bob = Math.sin(t * 1.8) * 4;
         g.save(); g.translate(0, bob);

@@ -73,3 +73,5 @@ Top-level gameplay constants live in [script.js](./script.js):
 - `shuck/` Happy Hour Shuck
 - `sky/` Sky Pirates, copied from the Sky-Pirates repo. Change it there, then copy it over
 - `pelican/` Pelican (Gulp!), copied from the Pelican repo. Same rule
+
+All four share one look: cream `#faf2df`, ink `#1d1a16`, Georgia. `full.js` is the "Add to Home Screen" note (iPhone) and full screen on play (Android).

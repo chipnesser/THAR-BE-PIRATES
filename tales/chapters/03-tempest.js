@@ -76,10 +76,10 @@ Tales.register({
           const y = ((i / 14 + dist * 0.5) % 1) * H;
           const pts = [];
           for (let x = -10; x <= W + 10; x += 24) pts.push([x, y + Math.sin(x * 0.03 + i + t * 2) * 7]);
-          kit.line(pts, 1.3, "rgba(241,230,204,.42)");
+          kit.line(pts, 1.3, "rgba(250,242,223,.42)");
           // Whitecaps.
           const cx = ((i * 97 + t * 30) % (W + 40)) - 20;
-          kit.line([[cx - 8, y - 2], [cx, y - 7], [cx + 8, y - 2]], 1.6, "rgba(241,230,204,.7)");
+          kit.line([[cx - 8, y - 2], [cx, y - 7], [cx + 8, y - 2]], 1.6, "rgba(250,242,223,.7)");
         }
         // Rocks with foam rings.
         for (const r of rocks) {
@@ -123,7 +123,7 @@ Tales.register({
           g.fillStyle = `rgba(255,252,235,${(flash - 0.55) * 0.45})`; g.fillRect(-20, -20, W + 40, H + 40);
         }
         // Rain.
-        g.strokeStyle = "rgba(241,230,204,.38)"; g.lineWidth = 1.4;
+        g.strokeStyle = "rgba(250,242,223,.38)"; g.lineWidth = 1.4;
         g.beginPath();
         for (const d of rain) { g.moveTo(d.x * W, d.y * H); g.lineTo(d.x * W - 6, d.y * H + 16); }
         g.stroke();

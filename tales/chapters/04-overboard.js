@@ -82,8 +82,8 @@ Tales.register({
         };
         // Night sky, moon, and the far beach with its lantern growing closer.
         g.fillStyle = "#22292a"; g.fillRect(-20, -20, W + 40, sea + 20);
-        kit.splash(W * 0.22, H * 0.1, 26, 24, "#f1e6cc", 0.9, 2);
-        g.fillStyle = "rgba(241,230,204,.75)";
+        kit.splash(W * 0.22, H * 0.1, 26, 24, "#faf2df", 0.9, 2);
+        g.fillStyle = "rgba(250,242,223,.75)";
         for (let i = 0; i < 26; i += 1) { const tw = Math.sin(t * 2 + i) > 0.6 ? 3 : 2; g.fillRect((i * 97) % W, (i * 53) % (sea * 0.8), tw, tw); }
         const beachX = W * (1.05 - progress * 0.45);
         kit.shape((c) => { c.moveTo(beachX, sea); c.quadraticCurveTo(beachX + W * 0.2, sea - 30 - progress * 40, W + 20, sea - 10 - progress * 30); c.lineTo(W + 20, sea); c.closePath(); }, "#3d3a2c", 2.5, P);
@@ -156,7 +156,7 @@ Tales.register({
           g.fillStyle = kit.INK; g.beginPath(); g.arc(37.5, -10.5, 1.6, 0, Math.PI * 2); g.fill();
           g.fillStyle = "rgba(216,140,110,.6)"; g.beginPath(); g.arc(37, -4.5, 3.6, 0, Math.PI * 2); g.fill();
           kit.line([[41.5, -4], [43.5, -3.5]], 1, kit.INK, true);
-          g.fillStyle = "rgba(241,230,204,.75)";
+          g.fillStyle = "rgba(250,242,223,.75)";
           for (let i = 0; i < 6; i += 1) { g.beginPath(); g.arc(46 + ((t * 26 + i * 11) % 16), -14 - ((t * 55 + i * 19) % 70), 1.8 + (i % 3), 0, Math.PI * 2); g.fill(); }
         } else {
           const stroke = Math.sin(t * 6) * 12;

@@ -209,9 +209,9 @@ Tales.register({
         if (sparks > 0) kit.splash(W / 2, H * 0.52, 40, 40, "#e0b04a", sparks * 2, 3);
         // His swing, streaked, when it lands.
         if (slash && t - slash.t < 0.22) {
-          const a = 1 - (t - slash.t) / 0.22, col = `rgba(241,230,204,${a})`;
+          const a = 1 - (t - slash.t) / 0.22, col = `rgba(250,242,223,${a})`;
           if (slash.move === "overhead") kit.line([[W * 0.52, H * 0.2], [W * 0.5, H * 0.45], [W * 0.48, H * 0.72]], 10 * a, col, true);
-          else if (slash.move === "thrust") kit.splash(W / 2, H * 0.6, 90 * (1.4 - a), 90 * (1.4 - a), "#f1e6cc", a * 0.8, 2);
+          else if (slash.move === "thrust") kit.splash(W / 2, H * 0.6, 90 * (1.4 - a), 90 * (1.4 - a), "#faf2df", a * 0.8, 2);
           else { const sd = slash.move === "slashL" ? -1 : 1; kit.line([[W / 2 + sd * W * 0.45, H * 0.28], [W / 2 + sd * W * 0.3, H * 0.5], [W / 2 + sd * W * 0.05, H * 0.66]], 10 * a, col, true); }
         }
         if (clash && t - clash.t < 0.3) {
