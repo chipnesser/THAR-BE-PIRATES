@@ -4,6 +4,10 @@
   // low, mid, high: sky. haze: horizon. sun: colour. at: where the sun is. up, down: soft light from sky and sea. deep, shal: water. cloud 0-1, star 0-1, aur: northern lights 0-1, am: wave size, dim: sunlight strength
   const P = {
     gulf: { low: 0xffdca0, mid: 0xffd2c0, high: 0x6fb6e2, haze: 0xffeccb, sun: 0xfff0c0, at: [.32, .17, -.93], up: 0xfff4e6, down: 0x4fa6a0, deep: 0x0f86a8, shal: 0x4fe0cf, cloud: .35, star: 0, aur: 0, am: .5, dim: .95 },
+    lagoon: { low: 0xffeab8, mid: 0xcfe6d6, high: 0x6fb9c9, haze: 0xf3eed0, sun: 0xfff2c8, at: [.36, .3, -.88], up: 0xfaf6e2, down: 0x5f8a6a, deep: 0x1d7a72, shal: 0x9adcb4, cloud: .3, star: 0, aur: 0, am: .12, dim: .92 },
+    surf: { low: 0xfff0cf, mid: 0xbfe0ee, high: 0x4f9fd6, haze: 0xf6eeda, sun: 0xfff4d2, at: [-.4, .42, -.82], up: 0xfffaf0, down: 0x6fa39a, deep: 0x16809a, shal: 0x74e0d2, cloud: .35, star: 0, aur: 0, am: .85, dim: .98 },
+    reef: { low: 0xffdf9e, mid: 0xf9c3a0, high: 0x4a8ed0, haze: 0xffe0b0, sun: 0xffe6ae, at: [.3, .24, -.92], up: 0xfff0dc, down: 0x4a93a4, deep: 0x0c62a6, shal: 0x45e6dc, cloud: .5, star: 0, aur: 0, am: .5, dim: .94 },
+    rookery: { low: 0xffb266, mid: 0xd9668a, high: 0x3b2f78, haze: 0xf39a78, sun: 0xffb46a, at: [-.2, .13, -.97], up: 0xf0b8b8, down: 0x4c4470, deep: 0x33346e, shal: 0x9a80ac, cloud: .45, star: .35, aur: 0, am: .2, dim: .78 },
     hawaii: { low: 0xffd98a, mid: 0xffb48c, high: 0x3f79c8, haze: 0xffd9a0, sun: 0xffe0a0, at: [-.45, .34, -.82], up: 0xffe9d0, down: 0x4a7f98, deep: 0x1267a0, shal: 0x3fd4d0, cloud: .5, star: 0, aur: 0, am: .6, dim: .9 },
     alaska: { low: 0xffe3e0, mid: 0xb9cbe8, high: 0x5b82bd, haze: 0xe9e4ee, sun: 0xffe8dc, at: [.5, .3, -.8], up: 0xeef2ff, down: 0x5d7f9c, deep: 0x2b6183, shal: 0x8fd6dc, cloud: .65, star: 0, aur: 0, am: .75, dim: .75 },
     iceland: { low: 0x86c8b0, mid: 0x2f5f86, high: 0x101c44, haze: 0x6fa8a0, sun: 0xcfe8d8, at: [-.5, .2, -.84], up: 0xa8d0d8, down: 0x24405a, deep: 0x123f58, shal: 0x4fb8b0, cloud: .25, star: .9, aur: 1, am: .8, dim: .55 },
